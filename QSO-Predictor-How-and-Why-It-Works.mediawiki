@@ -1,131 +1,196 @@
 = QSO Predictor: Principles, Physics, and Analysis =
 
-'''QSO Predictor''' represents a paradigm shift in digital amateur radio operations. Unlike traditional mapping tools that passively log where signals ''have been'', QSO Predictor is a '''Tactical Dashboard''' designed to predict where signals ''will get through''.
+QSO Predictor represents a paradigm shift in digital amateur radio operations. Unlike traditional mapping tools that passively log where signals have been, QSO Predictor is a '''Tactical Dashboard''' designed to predict where signals will get through.
 
 This document outlines the physics, the algorithmic principles, and the strategic value of the software.
+
+== Table of Contents ==
+* [[#1. The Core Philosophy: Local vs. Global Reality|1. The Core Philosophy: Local vs. Global Reality]]
+* [[#2. The Physics Engine|2. The Physics Engine]]
+* [[#3. The Target Perspective System|3. The Target Perspective System]]
+* [[#4. The Tactical Band Map|4. The Tactical Band Map]]
+* [[#5. The Dashboard and Table|5. The Dashboard and Table]]
+* [[#6. The Probability Algorithm|6. The Probability Algorithm]]
+* [[#7. Why This Is a Breakthrough|7. Why This Is a Breakthrough]]
 
 == 1. The Core Philosophy: Local vs. Global Reality ==
 
 The fundamental breakthrough of QSO Predictor is the decoupling of "Reception" from "Reality."
 
 === The "Binoculars" Limit (JTDX/WSJT-X) ===
+
 Standard decoding software (WSJT-X, JTDX) operates on '''Local Reality'''. It visualizes audio hitting your specific antenna.
+
 * '''Blind Spot 1:''' It cannot see stations you cannot hear (due to propagation).
 * '''Blind Spot 2:''' It cannot see who is hearing you.
 * '''Blind Spot 3:''' It cannot see interference occurring at the DX station's location.
 
 === The "Satellite" View (QSO Predictor) ===
-QSO Predictor operates on '''Global Reality'''. By ingesting the live MQTT stream from the PSK Reporter network, it aggregates the "ears" of thousands of stations globally.
-* '''Result:''' It creates a composite model of the band that includes signals your antenna physically cannot receive.
+
+QSO Predictor operates on '''Target Reality'''. By ingesting the live MQTT stream from the PSK Reporter network, it reconstructs what the target station actually experiences.
+
+* '''Result:''' It creates a model of the band ''from the target's perspective'', not a global average.
 
 == 2. The Physics Engine ==
 
 The application is built on a "Hybrid Physics/Metadata" engine. It does not simply plot points on a map; it calculates physical signal interactions in real-time.
 
 === A. Real-Time Latency (MQTT) ===
+
 Previous generations of tools relied on HTTP polling (checking for data every 5 minutes). In the fast-paced 15-second cycle of FT8, 5-minute-old data is useless.
+
 * QSO Predictor connects to the '''MQTT Live Stream'''.
-* Data arrives in milliseconds.
-* This allows the software to detect a pileup ''as it forms'', not after it is over.
+* Data arrives in seconds (typically 5-30 second latency from PSK Reporter).
+* This allows the software to detect a pileup as it forms, not after it is over.
 
 === B. Bandwidth Fidelity ===
+
 Most waterfalls display signals as a blurry heat map. QSO Predictor renders signals as '''50Hz wide bars'''.
+
 * '''Why 50Hz?''' This is the approximate occupied bandwidth of an FT8 signal.
 * '''The Value:''' This precise rendering allows the operator to "thread the needle," finding 60Hz gaps between strong stations that would look like a solid wall of noise on a standard waterfall.
 
-== 3. The Tactical Band Map ==
+== 3. The Target Perspective System ==
+
+'''New in v1.2.0''' — The breakthrough feature that makes QSO Predictor truly tactical.
+
+=== The Problem with Global Data ===
+
+Previous versions showed global band activity — what ''everyone'' hears. But propagation is regional. A pileup visible from Europe may not exist from the target's location in Japan.
+
+=== The Geographic Tiering Solution ===
+
+When you select a target station, QSO Predictor builds a picture of their RF environment using '''geographic proximity as a proxy for propagation similarity''':
+
+{| class="wikitable"
+! Tier !! Color !! Source !! Confidence !! What It Means
+|-
+| 1 || '''Cyan''' || Target Station || Highest || Spots reported ''by'' the target. This is exactly what they hear.
+|-
+| 2 || '''Bright Blue''' || Same Grid Square || High || Spots from stations in the same 4-character grid (e.g., FN42). Similar propagation.
+|-
+| 3 || '''Medium Blue''' || Same Field || Medium || Spots from stations in the same 2-character field (e.g., FN). Regional proxy.
+|-
+| 4 || '''Dark Blue''' || Global || Low || All other band activity. Background context only.
+|}
+
+=== Graceful Degradation ===
+
+* If target uploads to PSK Reporter → Tier 1 data available (best case)
+* If target doesn't upload, but neighbors do → Tier 2/3 data (good proxy)
+* If no nearby reporters → Tier 4 only (global fallback)
+
+== 4. The Tactical Band Map ==
 
 The Band Map is the visual centerpiece of the software. It uses a '''Z-Order Layering System''' to prioritize tactical intelligence over background noise.
 
 The map displays the 3kHz audio passband (0Hz to 3000Hz). It is split by a "Safety Gap" in the middle:
-* '''Top Half:''' Global Traffic (What the world hears).
-* '''Bottom Half:''' Local Traffic (What you hear).
+
+* '''Top Half:''' Target Perspective (What the target and nearby stations hear)
+* '''Bottom Half:''' Local Traffic (What you hear)
 
 === The Color Legend (The Threat Matrix) ===
 
-The colors are not random; they represent a hierarchy of signal intelligence.
+The colors represent a hierarchy of signal intelligence, now organized by '''geographic confidence''':
 
 {| class="wikitable"
-! Color
-! Layer Name
-! Logic Source
-! Definition & Strategy
+! Color !! Layer Name !! Logic Source !! Definition & Strategy
 |-
-| style="background-color:cyan; color:black;" | '''CYAN'''
-| '''Confirmed'''
-| ''Metadata''
-| '''The Golden Path.'''<br>The Target station has explicitly reported receiving this signal.<br>'''Strategy:''' Transmit here immediately. The path is verified open.
+| '''CYAN''' || Tier 1 (Direct) || Metadata || '''The Golden Path.''' The target station has explicitly reported receiving this signal. ''Strategy: Highest confidence. Transmit in gaps between cyan bars.''
 |-
-| style="background-color:red; color:white;" | '''RED'''
-| '''Collision'''
-| ''Physics''
-| '''Direct QRM.'''<br>A signal is overlapping the Target's frequency by <35Hz.<br>'''Strategy:''' STOP. The target is being jammed and cannot hear anything. Wait for the Red bar to clear.
+| '''BRIGHT BLUE''' || Tier 2 (Grid) || Geographic || '''Same Grid Square.''' Stations ~100km from target report this signal. ''Strategy: Good proxy for target's environment.''
 |-
-| style="background-color:orange; color:black;" | '''ORANGE'''
-| '''Cluster'''
-| ''Inference''
-| '''The Wolfpack.'''<br>The engine detected High Density (4+ signals in an 80Hz window). This indicates a pileup.<br>'''Strategy:''' Caution. Unless you have high power, avoid the center of this block.
+| '''MEDIUM BLUE''' || Tier 3 (Field) || Geographic || '''Same Field.''' Stations ~1000km from target report this signal. ''Strategy: Regional approximation.''
 |-
-| style="background-color:blue; color:white;" | '''BLUE'''
-| '''Traffic'''
-| ''Physics''
-| '''Background Noise.'''<br>Standard QSOs unrelated to your target.<br>'''Strategy:''' Ignore. Use the "Green Line" to find gaps between these bars.
+| '''DARK BLUE''' || Tier 4 (Global) || Physics || '''Background Noise.''' All other band activity. ''Strategy: Low confidence — may not reflect target's reality.''
+|-
+| '''RED''' || Collision || Physics || '''Direct QRM.''' A Tier 1 or Tier 2 signal is overlapping the target's frequency by <35Hz. ''Strategy: STOP. The target is being jammed. Wait for the Red bar to clear.''
+|-
+| '''GREEN''' || Local Strong || Local || '''Your Strong Decodes.''' Signals you receive at >0dB. ''Strategy: These stations hear you well.''
+|-
+| '''YELLOW''' || Local Medium || Local || '''Your Medium Decodes.''' Signals you receive at -10 to 0dB.
+|-
+| '''RED (bottom)''' || Local Weak || Local || '''Your Weak Decodes.''' Signals you receive at <-10dB.
 |}
 
 === Ghost Persistence ===
-The map retains signals for '''60 seconds''' (4 transmit cycles).
+
+The map retains signals for 60 seconds (4 transmit cycles).
+
 * '''Why?''' When you transmit, your radio goes deaf. Without persistence, the map would go blank every time you pressed TX.
-* '''Visuals:''' Signals dim to 80% brightness after 15 seconds, creating a "Long Exposure" view of the band.
+* '''Visuals:''' Signals fade over time, creating a "Long Exposure" view of the band.
 
-== 4. The Dashboard (Table Analysis) ==
+== 5. The Dashboard and Table ==
 
-The table provides a row-by-row analysis of every decoded station.
+=== The Path Column (Table) ===
+
+The '''Path''' column provides at-a-glance reachability for every decoded station:
 
 {| class="wikitable"
-! Column
-! Description
+! Status !! Color !! Meaning
 |-
-| '''Call'''
-| The station callsign.
+| '''CONNECTED''' || Cyan || Target has heard you — best case, call them!
 |-
-| '''Grid'''
-| The Maidenhead grid locator. Required for path analysis.
+| '''Path Open''' || Green || A station in the same grid or field has heard you — propagation confirmed
 |-
-| '''SNR'''
-| Signal-to-Noise Ratio (dB). How loud they are at your location.
+| '''No Path''' || Orange || Reporters exist near target but haven't heard you — path may not be open
 |-
-| '''DT'''
-| Time Delta. If > 0.5s, decoding becomes difficult.
-|-
-| '''Competition'''
-| '''The Tactical Metric.'''<br>This column counts how many ''other'' people are calling this station right now.<br>• ''Clear:'' You are the only caller.<br>• ''PILEUP:'' 7+ people are calling.<br>• ''+QRM:'' The target is hearing noise on their own frequency.
-|-
-| '''Prob %'''
-| '''The Moneyball Score.'''<br>The calculated likelihood of completing a QSO (0-100%).
+| '''No Nearby Reporters''' || Gray || No PSK Reporter data from that region — unknown
 |}
 
-== 5. The Probability Algorithm ==
+This is a '''lightweight check''' that updates every 2 seconds for all rows.
+
+=== The Competition Field (Dashboard) ===
+
+When you select a target (by clicking in the table or double-clicking in JTDX), the dashboard shows '''full competition analysis''' from the target's perspective:
+
+{| class="wikitable"
+! Status !! Color !! Meaning
+|-
+| '''CONNECTED''' || Cyan || Target has heard you — you're in!
+|-
+| '''Clear''' || Green || No competition detected at target's location
+|-
+| '''Low (1)''' || Default || 1 competing station
+|-
+| '''Medium (2-3)''' || Default || Light competition
+|-
+| '''High (4-6)''' || Orange || Significant competition — consider waiting
+|-
+| '''PILEUP (7+)''' || Red || Heavy pileup — difficult conditions
+|-
+| '''Unknown''' || Gray || No data from target's region
+|}
+
+The count reflects stations the target (Tier 1) or nearby stations (Tier 2/3) actually hear near that frequency, not global traffic.
+
+== 6. The Probability Algorithm ==
 
 The percentage score is derived from a weighted algorithm in <code>analyzer.py</code>.
 
-<math>P = BaseSNR - Penalty_{QRM} + Bonus_{Geo} + Bonus_{Path}</math>
+<math>P = Base_{SNR} + Bonus_{Geo} - Penalty_{QRM}</math>
 
-# '''Base SNR:''' A strong signal (>-10dB) starts with a base probability of 60-80%. Weak signals start lower.
-# '''QRM Penalty:'''
-#* If 1 person is calling: -5%
-#* If a Pileup exists (7+ callers): -50%
-#* If the Target reports QRM (Red Bar): -20%
-# '''Geo Bonus (Reverse Beacon):'''
-#* If the Target has heard YOU in the last 15 mins: '''+100% (Instant Lock)'''
-#* If the Target has heard a neighbor (Same Grid): +25%
-#* If the Target has heard your region (First 2 chars of Grid): +15%
+* '''Base SNR:''' A strong signal (>-10dB) starts with a base probability of 60-80%. Weak signals start lower.
 
-== 6. Why This Is a Breakthrough ==
+* '''Geo Bonus (Path Status):'''
+** If the Target has heard YOU (CONNECTED): '''+100%''' (Instant Lock)
+** If a neighbor has heard you (Path Open, same grid): '''+25%'''
+** If your region heard (Path Open, same field): '''+15%'''
+
+* '''QRM Penalty (Competition, dashboard only):'''
+** Low competition: '''-5%'''
+** High competition: '''-30%'''
+** PILEUP (7+ callers): '''-50%'''
+** Strong QRM on target's frequency: '''-20%'''
+
+== 7. Why This Is a Breakthrough ==
 
 QSO Predictor transforms the operator from a '''Passive Observer''' to an '''Active Hunter'''.
 
-* '''Efficiency:''' It prevents the operator from calling stations that cannot hear them (due to propagation quirks).
-* '''Aggression:''' It identifies "Open Paths" (Cyan bars) that are invisible on standard tools.
-* '''Defense:''' It visualizes "Hidden QRM," preventing the operator from transmitting on a frequency that is clear locally but jammed remotely.
+* '''Target Perspective:''' See what the DX station experiences, not what the world averages.
+* '''Path Intelligence:''' Know instantly which stations you can reach (CONNECTED/Path Open) vs. which are unknown.
+* '''Efficiency:''' Stop calling stations that cannot hear you (due to propagation quirks).
+* '''Aggression:''' Identify "Open Paths" (Cyan bars) that are invisible on standard tools.
+* '''Defense:''' Visualize "Hidden QRM," preventing you from transmitting on a frequency that is clear locally but jammed at the target.
 
-In tactical terms, if JTDX is the view through the periscope, QSO Predictor is the SONAR array.
+'''In tactical terms: If JTDX is the view through the periscope, QSO Predictor is the SONAR array — showing you the target's reality, not just your own.'''
