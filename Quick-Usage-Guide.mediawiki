@@ -1,0 +1,50 @@
+Here is your Tactical Legend for the new Band Map.
+
+=== 1. Traffic (Blue) ===
+* '''What it is:''' Random background signals. People having QSOs that have nothing to do with you or your target.
+* '''The Insight:''' This is the "Noise Floor" of the band.
+* '''Tactical Action:''' '''Ignore.''' These are just obstacles to step over. If the Green Line (Recommended) points here, it means there is a gap between these blue bars.
+
+=== 2. Cluster (Orange) ===
+* '''What it is:''' A "Wolfpack" or Pileup. The software detected 4+ stations crammed into a tiny slice of bandwidth (80Hz).
+* '''The Insight:''' High competition. Many people are shouting here. Your signal might get lost in the mix unless you are very strong.
+* '''Tactical Action:''' '''Caution.''' If you have high power, you can join the fight. If you are low power (QRP), move away from the Orange bars to the edge of the pileup where it's quieter.
+
+=== 3. Collision (Red) ===
+* '''What it is:''' Direct Interference. Someone is transmitting exactly on your Target's listen frequency (within 35Hz).
+* '''The Insight:''' The Target is being jammed. They likely cannot hear anyone right now because of this rude operator.
+* '''Tactical Action:''' '''Do Not Transmit.''' Wait for the Red bar to disappear. Calling now is a waste of time because the Target is deafened.
+
+=== 4. Confirmed (Cyan) ===
+* '''What it is:''' The Golden Path. A signal that was actually heard by your Target (reported via PSK Reporter).
+* '''The Insight:''' "This works." The path from this specific frequency to the Target is wide open.
+* '''Tactical Action:''' '''Attack Here.''' Transmit as close to the Cyan bar as possible (without overlapping it). You are literally following a proven path into the Target's radio.
+
+== Summary Table ==
+
+{| class="wikitable"
+! Color
+! Status
+! Meaning
+! Your Move
+|-
+| style="background-color:blue; color:white;" | '''Blue'''
+| Traffic
+| Random Noise
+| Thread the needle (find a gap).
+|-
+| style="background-color:orange; color:black;" | '''Orange'''
+| Cluster
+| Heavy Pileup
+| Avoid unless you have big power.
+|-
+| style="background-color:red; color:white;" | '''Red'''
+| Collision
+| Target Jammed
+| '''STOP.''' Wait for it to clear.
+|-
+| style="background-color:cyan; color:black;" | '''Cyan'''
+| Confirmed
+| Path Open
+| '''GO!''' Transmit near here immediately.
+|}
