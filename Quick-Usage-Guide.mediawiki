@@ -1,50 +1,129 @@
-Here is your Tactical Legend for the new Band Map.
+= Quick Usage Guide =
 
-=== 1. Traffic (Blue) ===
-* '''What it is:''' Random background signals. People having QSOs that have nothing to do with you or your target.
-* '''The Insight:''' This is the "Noise Floor" of the band.
-* '''Tactical Action:''' '''Ignore.''' These are just obstacles to step over. If the Green Line (Recommended) points here, it means there is a gap between these blue bars.
+Here is your Tactical Legend for the Band Map and Table.
 
-=== 2. Cluster (Orange) ===
-* '''What it is:''' A "Wolfpack" or Pileup. The software detected 4+ stations crammed into a tiny slice of bandwidth (80Hz).
-* '''The Insight:''' High competition. Many people are shouting here. Your signal might get lost in the mix unless you are very strong.
-* '''Tactical Action:''' '''Caution.''' If you have high power, you can join the fight. If you are low power (QRP), move away from the Orange bars to the edge of the pileup where it's quieter.
+== Table of Contents ==
+* [[#1. The Band Map (Top Half): Target Perspective|1. The Band Map (Top Half): Target Perspective]]
+* [[#2. The Band Map (Bottom Half): Your Local Decodes|2. The Band Map (Bottom Half): Your Local Decodes]]
+* [[#3. The Path Column (Table)|3. The Path Column (Table)]]
+* [[#4. The Competition Field (Dashboard)|4. The Competition Field (Dashboard)]]
+* [[#5. Tactical Scenarios|5. Tactical Scenarios]]
 
-=== 3. Collision (Red) ===
-* '''What it is:''' Direct Interference. Someone is transmitting exactly on your Target's listen frequency (within 35Hz).
-* '''The Insight:''' The Target is being jammed. They likely cannot hear anyone right now because of this rude operator.
-* '''Tactical Action:''' '''Do Not Transmit.''' Wait for the Red bar to disappear. Calling now is a waste of time because the Target is deafened.
+== 1. The Band Map (Top Half): Target Perspective ==
 
-=== 4. Confirmed (Cyan) ===
-* '''What it is:''' The Golden Path. A signal that was actually heard by your Target (reported via PSK Reporter).
-* '''The Insight:''' "This works." The path from this specific frequency to the Target is wide open.
-* '''Tactical Action:''' '''Attack Here.''' Transmit as close to the Cyan bar as possible (without overlapping it). You are literally following a proven path into the Target's radio.
+When you select a target station, the top half of the band map shows '''what they (and nearby stations) hear'''.
+
+{| class="wikitable"
+! Color !! Tier !! What It Is !! Tactical Action
+|-
+| '''Cyan''' || 1 (Direct) || Signals the target station reports hearing directly. || '''Highest confidence.''' Transmit in gaps between cyan bars — this is the target's actual reality.
+|-
+| '''Bright Blue''' || 2 (Grid) || Signals heard by stations in the same grid square (~100km). || '''Good proxy.''' Similar propagation conditions to target.
+|-
+| '''Medium Blue''' || 3 (Field) || Signals heard by stations in the same field (~1000km). || '''Regional estimate.''' Less reliable but still useful.
+|-
+| '''Dark Blue''' || 4 (Global) || All other global band activity. || '''Low confidence.''' May not reflect target's reality. Use as background context only.
+|-
+| '''Red''' || Collision || A Tier 1 or Tier 2 signal overlapping the target's frequency. || '''STOP.''' Target is being jammed. Wait for red to clear before calling.
+|}
+
+== 2. The Band Map (Bottom Half): Your Local Decodes ==
+
+The bottom half shows signals '''your radio is receiving''', color-coded by signal strength:
+
+{| class="wikitable"
+! Color !! SNR !! Meaning
+|-
+| '''Green''' || > 0 dB || Strong signal — they likely hear you well
+|-
+| '''Yellow''' || -10 to 0 dB || Medium signal
+|-
+| '''Red''' || < -10 dB || Weak signal — marginal path
+|}
+
+== 3. The Path Column (Table) ==
+
+The '''Path''' column tells you at a glance whether you can reach each station:
+
+{| class="wikitable"
+! Status !! Color !! Meaning !! Your Move
+|-
+| '''CONNECTED''' || Cyan || Target has heard you || '''GO!''' Call them immediately.
+|-
+| '''Path Open''' || Green || Station near target heard you || '''Good odds.''' Propagation to that region is confirmed.
+|-
+| '''No Path''' || Orange || Reporters exist near target but haven't heard you || '''Caution.''' Path may not be open. Consider power/timing.
+|-
+| '''No Nearby Reporters''' || Gray || No PSK Reporter data from that region || '''Unknown.''' Worth trying but no data to guide you.
+|}
+
+'''Pro Tip:''' Sort by the Path column to prioritize CONNECTED and Path Open stations — these are your highest-probability contacts.
+
+== 4. The Competition Field (Dashboard) ==
+
+When you click a station, the '''dashboard''' shows full competition analysis from the target's perspective:
+
+{| class="wikitable"
+! Status !! Color !! Meaning !! Your Move
+|-
+| '''CONNECTED''' || Cyan || Target has heard you || '''You're in!''' Call with confidence.
+|-
+| '''Clear''' || Green || No competition at target's location || '''Wide open.''' Easy QSO opportunity.
+|-
+| '''Low (1-3)''' || Default || Light competition || '''Good odds.''' May take a cycle or two.
+|-
+| '''High (4-6)''' || Orange || Significant competition || '''Patience.''' Consider waiting for it to thin out.
+|-
+| '''PILEUP (7+)''' || Red || Heavy pileup at target || '''Difficult.''' Unless you have power, consider other targets.
+|-
+| '''Unknown''' || Gray || No perspective data available || '''No intel.''' Target's region isn't uploading to PSK Reporter.
+|}
+
+== 5. Tactical Scenarios ==
+
+=== Scenario 1: Cyan bars visible ===
+The target station is uploading to PSK Reporter. You have '''direct intelligence'''. Trust the cyan display — transmit in gaps between cyan bars.
+
+=== Scenario 2: No cyan, but bright blue visible ===
+The target isn't uploading, but nearby stations are. The bright blue bars show what stations in their grid square hear. '''Good proxy''' — use it.
+
+=== Scenario 3: Only dark blue visible ===
+Limited geographic intelligence. The display shows global activity, which may not reflect the target's actual environment. '''Proceed with caution.'''
+
+=== Scenario 4: Red bar on target frequency ===
+A station the target can hear is transmitting on their frequency. '''Wait.''' The target cannot decode you through the interference. Watch for the red bar to clear.
+
+=== Scenario 5: Path shows "No Path" (orange) ===
+Reporters near the target exist but haven't heard you. The path '''may not be open'''. Consider:
+* Waiting for propagation to improve
+* Trying a different band
+* Increasing power if possible
+
+=== Scenario 6: Path shows "CONNECTED" (cyan) ===
+The target has heard you recently. '''This is the best case.''' Call them — you know the path works both ways.
 
 == Summary Table ==
 
 {| class="wikitable"
-! Color
-! Status
-! Meaning
-! Your Move
+! Color !! Location !! Status !! Meaning !! Your Move
 |-
-| style="background-color:blue; color:white;" | '''Blue'''
-| Traffic
-| Random Noise
-| Thread the needle (find a gap).
+| '''Cyan''' || Band Map (top) || Tier 1 || Target hears this signal || Transmit in gaps — highest confidence
 |-
-| style="background-color:orange; color:black;" | '''Orange'''
-| Cluster
-| Heavy Pileup
-| Avoid unless you have big power.
+| '''Bright Blue''' || Band Map (top) || Tier 2 || Same grid hears this || Good proxy for target
 |-
-| style="background-color:red; color:white;" | '''Red'''
-| Collision
-| Target Jammed
-| '''STOP.''' Wait for it to clear.
+| '''Red''' || Band Map (top) || Collision || Target jammed here || STOP — wait for it to clear
 |-
-| style="background-color:cyan; color:black;" | '''Cyan'''
-| Confirmed
-| Path Open
-| '''GO!''' Transmit near here immediately.
+| '''Green''' || Band Map (bottom) || Strong Local || You hear them well || Likely good path
+|-
+| '''Cyan''' || Path Column || CONNECTED || Target heard you || GO — call immediately
+|-
+| '''Green''' || Path Column || Path Open || Nearby station heard you || Good odds
+|-
+| '''Orange''' || Path Column || No Path || Reporters exist, didn't hear you || Caution — path may not be open
+|-
+| '''Gray''' || Path Column || No Nearby Reporters || No data from region || Unknown — worth trying
+|-
+| '''Green''' || Dashboard || Clear || No competition at target || Easy opportunity
+|-
+| '''Red''' || Dashboard || PILEUP || 7+ stations calling || Difficult conditions
 |}
