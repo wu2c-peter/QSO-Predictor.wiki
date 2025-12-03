@@ -1,4 +1,4 @@
-The selling point basically comes down to '''Local Reality''' (JTDX) vs. '''Global Reality''' (QSO Predictor).
+The selling point of '''QSO Predictor''' basically comes down to '''Local Reality''' (JTDX) vs. '''Global Reality''' (QSO Predictor).
 
 JTDX/WSJT-X shows you what is hitting ''your'' antenna. QSO Predictor shows you what is happening at the ''DX station's'' antenna.
 
