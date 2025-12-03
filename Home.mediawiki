@@ -1,57 +1,87 @@
-The selling point of '''QSO Predictor''' basically comes down to '''Local Reality''' (JTDX) vs. '''Global Reality''' (QSO Predictor).
+= QSO Predictor =
 
-JTDX/WSJT-X shows you what is hitting ''your'' antenna. QSO Predictor shows you what is happening at the ''DX station's'' antenna.
+The selling point of QSO Predictor comes down to '''Local Reality''' (JTDX) vs. '''Target Reality''' (QSO Predictor).
 
-Here is the breakdown of why QSO Predictor provides a massive tactical advantage:
+JTDX/WSJT-X shows you what is hitting ''your'' antenna. QSO Predictor shows you what is happening at ''the DX station's'' antenna.
 
-=== 1. The "Hidden QRM" Problem (The Killer Feature) ===
-* '''JTDX View:''' You look at the JTDX waterfall. Frequency 1250Hz looks perfectly clear. You start calling CQ or answering a DX station there. You get no reply. You don't know why.
-* '''QSO Predictor View:''' Your app connects to the MQTT stream. It sees that a station in Italy is currently transmitting on 1250Hz. You can't hear the Italian station (propagation isn't open to him), but the DX station in Germany ''can''.
-* '''The Advantage:''' Your <code>band_map_widget.py</code> draws a '''Blue Block''' over 1250Hz. It tells you: "Don't transmit here. You are clear locally, but you will be QRM (interference) at the target's end."
+== Table of Contents ==
+* [[#1. The Target Perspective Revolution|1. The Target Perspective Revolution]]
+* [[#2. The "Hidden QRM" Problem (The Killer Feature)|2. The "Hidden QRM" Problem]]
+* [[#3. The "Path Status" Reality Check|3. The "Path Status" Reality Check]]
+* [[#4. Pileup Management (Moneyball Strategy)|4. Pileup Management]]
+* [[#5. Physics-Accurate Bandwidth|5. Physics-Accurate Bandwidth]]
+* [[#Summary Comparison|Summary Comparison]]
 
-=== 2. The "Reverse Beacon" Reality Check ===
-* '''JTDX View:''' You see VK3XYZ coming in at -10 dB. That is a strong signal! You call him for 10 minutes. Nothing.
-* '''QSO Predictor View:''' Your <code>analyzer.py</code> checks the <code>my_reception_cache</code>. It realizes that while you hear him, he hasn't heard anyone from North America in 20 minutes.
-* '''The Advantage:''' The probability score drops. You stop wasting time on a one-way path and move to a station that is actively decoding your grid.
+== 1. The Target Perspective Revolution ==
 
-=== 3. Pileup Management (Moneyball Strategy) ===
-* '''JTDX View:''' You see a rare station. You double-click him. JTDX sets your TX frequency blindly.
-* '''QSO Predictor View:''' Your app counts how many other people are calling that same station right now (using the MQTT stream).
-** If 50 people are calling, the "Competition" column says "PILEUP" and lowers the probability.
-** If 0 people are calling, it says "Clear" and boosts the probability.
-* '''The Advantage:''' You stop chasing the "shiny object" that 100 other people are chasing. You focus on the quiet signals that you can actually work.
+'''New in v1.2.0''' — This is the breakthrough feature.
 
-=== 4. Physics-Accurate Bandwidth ===
+* '''JTDX View:''' You see global band activity. A pileup in Europe, activity in Asia, signals from South America — all mixed together.
+* '''QSO Predictor View:''' When you click on a target station, the band map reconstructs ''their'' RF environment using geographic tiering:
+** '''Cyan:''' What the target directly reports hearing
+** '''Bright Blue:''' What stations in the same grid square hear
+** '''Medium Blue:''' What stations in the same field hear
+** '''Dark Blue:''' Global background (low confidence)
+* '''The Advantage:''' A pileup visible from Europe may not exist at a target in Japan. Now you see the target's reality, not a global average.
+
+== 2. The "Hidden QRM" Problem (The Killer Feature) ==
+
+* '''JTDX View:''' You look at the JTDX waterfall. Frequency 1250Hz looks perfectly clear. You start calling. No reply. You don't know why.
+* '''QSO Predictor View:''' The band map shows a Cyan or Bright Blue bar at 1250Hz — the ''target'' (or a station near them) is hearing someone there. You can't hear them, but the target can.
+* '''The Advantage:''' The band map tells you: "Don't transmit here. You are clear locally, but you will be QRM at the target's end."
+
+== 3. The "Path Status" Reality Check ==
+
+* '''JTDX View:''' You see VK3XYZ coming in at -10 dB. Strong signal! You call for 10 minutes. Nothing.
+* '''QSO Predictor View:''' The '''Path''' column shows "No Path" (orange) — reporters exist near VK3XYZ, but none have heard you. The path isn't open.
+* '''The Advantage:''' You stop wasting time on one-way paths. Focus on stations showing "CONNECTED" (cyan) or "Path Open" (green) — you ''know'' propagation is working.
+
+{| class="wikitable"
+! Path Status !! Color !! Meaning
+|-
+| '''CONNECTED''' || Cyan || Target has heard you — call them!
+|-
+| '''Path Open''' || Green || Station near target heard you — propagation confirmed
+|-
+| '''No Path''' || Orange || Reporters exist but haven't heard you
+|-
+| '''No Nearby Reporters''' || Gray || No data — unknown
+|}
+
+== 4. Pileup Management (Moneyball Strategy) ==
+
+* '''JTDX View:''' You see a rare station. You double-click. JTDX sets your TX frequency blindly.
+* '''QSO Predictor View:''' Click the station. The '''dashboard''' shows Competition from the ''target's perspective'':
+** If the target hears 7+ callers → "PILEUP" (red) — tough odds
+** If the target hears 0-1 callers → "Clear" (green) — go for it
+* '''The Advantage:''' You stop chasing the "shiny object" that 100 other people are chasing. You focus on stations where you can actually get through.
+
+== 5. Physics-Accurate Bandwidth ==
+
 * '''JTDX View:''' The standard waterfall is often just a heatmap.
-* '''QSO Predictor View:''' Your <code>band_map_widget.py</code> draws signals as 50Hz wide bars.
-* '''The Advantage:''' This is the actual physics of an FT8 signal. It allows you to "thread the needle," finding a 60Hz gap between two strong stations that you might otherwise think was too small to fit into.
+* '''QSO Predictor View:''' Signals are rendered as '''50Hz wide bars''' — the actual physics of an FT8 signal.
+* '''The Advantage:''' You can "thread the needle," finding a 60Hz gap between two strong stations that would otherwise look too narrow.
 
 == Summary Comparison ==
 
 {| class="wikitable"
-! Feature
-! JTDX / WSJT-X Graph
-! QSO Predictor
+! Feature !! JTDX / WSJT-X !! QSO Predictor
 |-
-| '''Data Source'''
-| Your Antenna (Local Audio)
-| Global Network (MQTT Stream)
+| '''Data Source''' || Your Antenna (Local Audio) || Target's Region (MQTT Stream)
 |-
-| '''Interference'''
-| Shows noise you hear
-| Shows QRM the DX hears
+| '''Perspective''' || What you hear || What the target hears
 |-
-| '''Blind Spots'''
-| You can't see who you can't hear
-| Sees stations you can't hear
+| '''Interference''' || Shows noise you hear || Shows QRM the target hears
 |-
-| '''Selection'''
-| Based on Signal Strength (dB)
-| Based on Probability of Success (%)
+| '''Path Status''' || Unknown || CONNECTED / Path Open / No Path / No Nearby Reporters
 |-
-| '''Perspective'''
-| Single Player (You vs. Radio)
-| Multiplayer (You vs. The World)
+| '''Competition''' || Unknown || Clear / Low / High / PILEUP (from target's view)
+|-
+| '''Blind Spots''' || Can't see who you can't hear || Sees via nearby reporters
+|-
+| '''Selection''' || Based on Signal Strength (dB) || Based on Probability of Success (%)
+|-
+| '''Metaphor''' || Single Player (You vs. Radio) || Multiplayer (You vs. The World)
 |}
 
-: ''"In military terms: JTDX is your binoculars. QSO Predictor is a satellite feed providing the enemy's position."''
+'''In military terms: JTDX is your binoculars. QSO Predictor is a satellite feed showing the target's position — and who else is shooting at them.'''
