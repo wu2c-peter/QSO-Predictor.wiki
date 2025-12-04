@@ -1,6 +1,6 @@
 = Help and Troubleshooting =
 
-This page covers common issues, frequently asked questions, and detailed explanations of QSO Predictor features.
+This page covers common issues, frequently asked questions, and detailed explanations of QSO Predictor v1.3 features.
 
 == Quick Start Checklist ==
 
@@ -13,68 +13,130 @@ Before diving into troubleshooting, verify these essentials:
 
 == Understanding the Display ==
 
-=== The Two Halves ===
+=== The Three Sections ===
 
-QSO Predictor's main window is divided into two sections:
+QSO Predictor's band map is divided into three sections:
 
 {| class="wikitable"
 |-
 ! Section !! What It Shows !! When It's Active
 |-
-| '''Top Half''' (Decode Table) || All decoded stations from WSJT-X/JTDX || Always active when receiving decodes
+| '''Top (40%)''' || Target perspective — what THEY hear || Only when target selected
 |-
-| '''Bottom Half''' (Band Map + Dashboard) || Target station's perspective - what THEY hear || Only when a target is selected
+| '''Middle (15%)''' || Score graph — algorithm's reasoning || Always (dotted if no data)
+|-
+| '''Bottom (45%)''' || Your local decodes || Always when receiving
 |}
 
-'''Common Confusion:''' "The top half shows decodes but the bottom half is empty!"
+'''Common Confusion:''' "The top section is empty!"
 
-This is normal! The bottom half only activates when you select a target station. Either:
+This is normal! The top section only activates when you select a target station. Either:
 * Click a row in the decode table, OR
 * Double-click a callsign in WSJT-X/JTDX
 
-=== Color Coding ===
+=== Cyan Bar Count Numbers (v1.3) ===
 
-==== Decode Table - Path Column ====
+Cyan bars now show '''count numbers''' indicating how many signals the target is decoding at that frequency:
 
 {| class="wikitable"
 |-
-! Color !! Status !! Meaning
+! Count !! Color !! What It Means !! Algorithm Score
 |-
-| style="background:#004040; color:#00FFFF;" | '''Cyan''' || CONNECTED || Target station has decoded YOUR signal specifically
+| style="color:#00FFFF;" | '''1-3''' || Bright Cyan || '''Ideal''' — proven, not saturated || 90-100
 |-
-| style="background:#001100; color:#00FF00;" | '''Green''' || Path Open || Stations near target are hearing your region (path exists)
+| style="color:#FFFF00;" | '''4-5''' || Cyan-Blue || Warning — getting crowded || 60-70
 |-
-| style="background:#111; color:#FFA500;" | '''Orange''' || No Path || Reporters near target exist but aren't hearing your signal
-|-
-| style="background:#111; color:#888888;" | '''Gray''' || No Nearby Reporters || No PSK Reporter data available for that area
+| style="color:#FF8800;" | '''6+''' || Dim Blue || Crowded — decoder degrades || 30-50
 |}
 
-==== Band Map (Bottom Half) ====
+'''Why this matters:''' Based on K1JT's research, WSJT-X decodes 2-3 overlapping signals well via signal subtraction. Beyond that, performance drops.
+
+=== Score Graph (v1.3) ===
+
+The middle section shows the algorithm's score across all frequencies:
 
 {| class="wikitable"
 |-
-! Color !! Tier !! What It Represents
+! Line Style !! Meaning
 |-
-| style="background:#000; color:#00FFFF;" | '''Cyan''' || Tier 1 || Signals the target station is actually decoding (< 500 km from target)
+| '''Solid''' || Algorithm has tier1 (proven) data — scores are reliable
 |-
-| style="background:#000; color:#00FF00;" | '''Green''' || Tier 2 || Signals heard in target's region (500-1500 km)
-|-
-| style="background:#000; color:#FFFF00;" | '''Yellow''' || Tier 3 || Signals heard in broader area (1500-3000 km)
-|-
-| style="background:#000; color:#666666;" | '''Gray''' || Global || Background activity (not target-specific)
+| '''Dotted''' || Gap-based scoring only — no perspective data available
 |}
 
-==== Frequency Recommendation Lines ====
+{| class="wikitable"
+|-
+! Color !! Score Range !! Meaning
+|-
+| style="color:#00FF00;" | Green || 85-100 || Excellent
+|-
+| style="color:#00C8C8;" | Cyan || 60-84 || Good
+|-
+| style="color:#FFFF00;" | Yellow || 40-59 || Moderate
+|-
+| style="color:#FF8000;" | Orange || 20-39 || Poor
+|-
+| style="color:#FF3232;" | Red || 0-19 || Avoid
+|}
+
+=== Color Coding Summary ===
+
+==== Top Section - Target Perspective ====
 
 {| class="wikitable"
 |-
-! Line !! Meaning
+! Color !! Tier !! Source
 |-
-| '''Green vertical line''' || Recommended TX frequency (best gap in activity)
+| style="background:#000; color:#00FFFF;" | '''Cyan''' || 1 || Target station's direct decodes
 |-
-| '''Yellow vertical line''' || Your current TX frequency from WSJT-X/JTDX
+| style="background:#000; color:#508CFF;" | '''Bright Blue''' || 2 || Same 4-char grid square
 |-
-| '''Magenta marker''' || Target station's frequency
+| style="background:#000; color:#3C64B4;" | '''Medium Blue''' || 3 || Same 2-char field
+|-
+| style="background:#000; color:#283C64;" | '''Dark Blue''' || 4 || Global (background)
+|-
+| style="background:#000; color:#FF0000;" | '''Red''' || — || Collision on target frequency
+|}
+
+==== Bottom Section - Your Decodes ====
+
+{| class="wikitable"
+|-
+! Color !! SNR
+|-
+| style="background:#000; color:#00FF00;" | Green || > 0 dB
+|-
+| style="background:#000; color:#FFFF00;" | Yellow || -10 to 0 dB
+|-
+| style="background:#000; color:#FF3232;" | Red || < -10 dB
+|}
+
+==== Path Column ====
+
+{| class="wikitable"
+|-
+! Status !! Color !! Meaning
+|-
+| '''CONNECTED''' || style="color:#00FFFF;" | Cyan || Target decoded YOUR signal
+|-
+| '''Path Open''' || style="color:#00FF00;" | Green || Stations near target heard you
+|-
+| '''No Path''' || style="color:#FFA500;" | Orange || Reporters exist but didn't hear you
+|-
+| '''No Nearby Reporters''' || style="color:#888;" | Gray || No data from that region
+|}
+
+=== Frequency Recommendation Lines ===
+
+{| class="wikitable"
+|-
+! Line !! Color !! Meaning
+|-
+| Target || Magenta (solid) || Target station's TX frequency
+|-
+| TX || Yellow (dotted) || Your current TX frequency
+|-
+| Rec || Green (solid) || Recommended TX frequency
 |}
 
 === Dashboard Fields ===
@@ -97,11 +159,11 @@ This is normal! The bottom half only activates when you select a target station.
 |-
 | '''Grid''' || Target's grid square
 |-
-| '''Prob %''' || Estimated QSO probability based on all factors
+| '''Prob %''' || Estimated QSO probability
 |-
-| '''Path''' || Whether your signal reaches the target area
+| '''Path''' || Your signal path status to this target
 |-
-| '''Competition''' || Activity level around target (pileup indicator)
+| '''Competition''' || Activity level at target's location
 |-
 | '''Rec/Cur''' || Recommended frequency vs your current TX frequency
 |}
@@ -180,14 +242,47 @@ QSO Predictor helps identify this asymmetry so you don't waste time calling stat
 
 === Frequency Recommendation Jumps Around ===
 
-'''Previous behavior:''' The green recommendation line would chase every marginal improvement.
+'''Previous behavior (v1.2):''' The green recommendation line would chase every marginal improvement.
 
-'''Current behavior (v1.9+):''' "Sticky" recommendations that only move when:
-* Your current frequency gets crowded
-* Current gap becomes too narrow (<50 Hz)
-* A significantly better gap opens (50%+ wider)
+'''Current behavior (v1.3):''' "Sticky" recommendations with hysteresis:
+* Only moves when current spot is blocked by local QRM
+* Only moves when a significantly better option appears (15+ points higher)
+* Prefers proven frequencies (cyan bars with 1-3 signals) over empty gaps
 
 If you're still seeing excessive jumping, ensure you're running the latest version.
+
+=== Using Click-to-Set (v1.3) ===
+
+'''New feature:''' Click anywhere on the band map to manually set the recommended frequency.
+
+'''How it works:'''
+# Click on the band map at your desired frequency
+# The green Rec line jumps to that position
+# A 3-second countdown appears
+# After timeout, auto-calculation resumes
+
+'''Use cases:'''
+* Reading off a specific Hz value for manual entry into JTDX
+* Temporarily pinning a frequency you've chosen
+* Exploring what the algorithm scores at different frequencies
+
+'''Note:''' The Rec display in the dashboard updates immediately when you click, showing the exact Hz value.
+
+=== Score Graph Shows Flat Dotted Line ===
+
+'''Symptom:''' The score graph in the middle section shows a flat dotted line.
+
+'''Explanation:''' This means no tier1 (proven) data is available. Possible reasons:
+* Target station doesn't upload to PSK Reporter
+* No recent decodes from target's location
+* Target's grid square is unknown
+
+'''What the dotted line means:'''
+* Algorithm is using "gap-based scoring" — avoiding congested areas
+* Scores are less reliable than when proven data exists
+* Look for any peaks (clear gaps) in the line
+
+'''Label:''' You'll see "(gap-based scoring)" in the score section when this happens.
 
 === Band Changes Require Restart ===
 
@@ -292,6 +387,30 @@ If you're still seeing excessive jumping, ensure you're running the latest versi
 
 This is the "view from the other end" - you see the competition and conditions at the DX station's location, not just your own.
 
+=== What do the count numbers on cyan bars mean? (v1.3) ===
+
+The numbers show how many signals the target is decoding at each frequency:
+* '''1-3''' (cyan label) = Ideal — decoder handles this well
+* '''4-5''' (yellow label) = Warning — getting crowded
+* '''6+''' (orange label) = Crowded — decoder performance degrades
+
+Based on K1JT's research, the WSJT-X decoder handles 2-3 overlapping signals well via signal subtraction. Beyond that, weaker signals get lost in the noise.
+
+=== Why prefer a "proven" frequency over an empty gap? ===
+
+A cyan bar with 1-3 signals means the target IS successfully decoding at that frequency. An empty gap might:
+* Be truly clear (good)
+* Have local QRM at the target's location that you can't see (bad)
+
+Proven frequencies are known to work. Empty gaps are unproven gambles.
+
+=== What's the difference between solid and dotted score lines? ===
+
+* '''Solid line''' = Algorithm has tier1 (proven) data — high confidence
+* '''Dotted line''' = Gap-based scoring only — lower confidence
+
+When you see a dotted line, the target isn't uploading to PSK Reporter, so the algorithm falls back to avoiding congested areas.
+
 === Does this replace GridTracker/JTAlert/etc? ===
 
 No! QSO Predictor is complementary:
@@ -335,8 +454,27 @@ QSO Predictor:
 * '''Receives''' PSK Reporter data via MQTT (public feed)
 * '''Does NOT submit''' any spots or data
 * Your callsign is used locally only to track "who hears me"
+* Checks GitHub for updates (version check only, no personal data)
 
 Your WSJT-X/JTDX still handles PSK Reporter submission separately.
+
+== Update Notifications ==
+
+'''New in v1.3:''' QSO Predictor checks for updates automatically.
+
+=== Automatic Check ===
+* On startup, the app queries GitHub for the latest release
+* If a newer version exists, a gold info bar appears at the top
+* Click the bar to open the releases page
+
+=== Manual Check ===
+* Help → Check for Updates
+* Shows dialog with current version and update status
+
+=== Privacy ===
+* Only checks the public GitHub releases API
+* No personal information is transmitted
+* No tracking or analytics
 
 == Getting More Help ==
 
