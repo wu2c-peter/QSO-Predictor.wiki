@@ -1,129 +1,200 @@
 = Quick Usage Guide =
 
-Here is your Tactical Legend for the Band Map and Table.
+'''QSO Predictor v1.3 — Get Started in 5 Minutes'''
 
-== Table of Contents ==
-* [[#1. The Band Map (Top Half): Target Perspective|1. The Band Map (Top Half): Target Perspective]]
-* [[#2. The Band Map (Bottom Half): Your Local Decodes|2. The Band Map (Bottom Half): Your Local Decodes]]
-* [[#3. The Path Column (Table)|3. The Path Column (Table)]]
-* [[#4. The Competition Field (Dashboard)|4. The Competition Field (Dashboard)]]
-* [[#5. Tactical Scenarios|5. Tactical Scenarios]]
+== Setup (One Time) ==
 
-== 1. The Band Map (Top Half): Target Perspective ==
+=== 1. Configure WSJT-X or JTDX ===
 
-When you select a target station, the top half of the band map shows '''what they (and nearby stations) hear'''.
+File → Settings → Reporting:
+* UDP Server: <code>127.0.0.1</code>
+* UDP Port: <code>2237</code>
+* ☑ Accept UDP Requests
 
-{| class="wikitable"
-! Color !! Tier !! What It Is !! Tactical Action
+=== 2. Enter Your Callsign ===
+
+In QSO Predictor: Settings → Station → Your Callsign
+
+''This enables "Path" tracking — shows which stations can hear you.''
+
+== Basic Operation ==
+
+=== Step 1: Let It Populate ===
+
+Start QSO Predictor alongside WSJT-X/JTDX. Wait for decodes to appear in the table (usually 15-30 seconds).
+
+=== Step 2: Select a Target ===
+
+'''Either:'''
+* Click a row in QSO Predictor's decode table, '''OR'''
+* Double-click a callsign in WSJT-X/JTDX
+
+The band map activates showing the target's perspective.
+
+=== Step 3: Read the Display ===
+
+{| class="wikitable" style="width:100%"
 |-
-| '''Cyan''' || 1 (Direct) || Signals the target station reports hearing directly. || '''Highest confidence.''' Transmit in gaps between cyan bars — this is the target's actual reality.
+! Section !! What It Shows
 |-
-| '''Bright Blue''' || 2 (Grid) || Signals heard by stations in the same grid square (~100km). || '''Good proxy.''' Similar propagation conditions to target.
+| '''Top''' || What the TARGET hears (cyan = their decodes)
 |-
-| '''Medium Blue''' || 3 (Field) || Signals heard by stations in the same field (~1000km). || '''Regional estimate.''' Less reliable but still useful.
+| '''Middle''' || Score graph (green peaks = best frequencies)
 |-
-| '''Dark Blue''' || 4 (Global) || All other global band activity. || '''Low confidence.''' May not reflect target's reality. Use as background context only.
-|-
-| '''Red''' || Collision || A Tier 1 or Tier 2 signal overlapping the target's frequency. || '''STOP.''' Target is being jammed. Wait for red to clear before calling.
+| '''Bottom''' || What YOU hear (your local decodes)
 |}
 
-== 2. The Band Map (Bottom Half): Your Local Decodes ==
+=== Step 4: Find Your Frequency ===
 
-The bottom half shows signals '''your radio is receiving''', color-coded by signal strength:
+'''Look for:'''
+* Cyan bars with count '''1-3''' (ideal — proven, not crowded)
+* Green peaks in the score graph
+* The green "Rec" line (algorithm's recommendation)
 
-{| class="wikitable"
-! Color !! SNR !! Meaning
-|-
-| '''Green''' || > 0 dB || Strong signal — they likely hear you well
-|-
-| '''Yellow''' || -10 to 0 dB || Medium signal
-|-
-| '''Red''' || < -10 dB || Weak signal — marginal path
-|}
+'''Avoid:'''
+* Cyan bars with count '''6+''' (orange label — too crowded)
+* Red bars (collision with target's frequency)
+* Red areas in score graph
 
-== 3. The Path Column (Table) ==
+=== Step 5: Check Your Path ===
 
-The '''Path''' column tells you at a glance whether you can reach each station:
+Look at the '''Path''' column:
 
 {| class="wikitable"
-! Status !! Color !! Meaning !! Your Move
 |-
-| '''CONNECTED''' || Cyan || Target has heard you || '''GO!''' Call them immediately.
+| style="color:#00FFFF;" | '''CONNECTED''' || Target heard you — call them!
 |-
-| '''Path Open''' || Green || Station near target heard you || '''Good odds.''' Propagation to that region is confirmed.
+| style="color:#00FF00;" | '''Path Open''' || Stations near target heard you
 |-
-| '''No Path''' || Orange || Reporters exist near target but haven't heard you || '''Caution.''' Path may not be open. Consider power/timing.
+| style="color:#FFA500;" | '''No Path''' || Not reaching that area yet
 |-
-| '''No Nearby Reporters''' || Gray || No PSK Reporter data from that region || '''Unknown.''' Worth trying but no data to guide you.
+| style="color:#888;" | '''No Nearby Reporters''' || Unknown
 |}
 
-'''Pro Tip:''' Sort by the Path column to prioritize CONNECTED and Path Open stations — these are your highest-probability contacts.
+== Reading the Cyan Bars (v1.3) ==
 
-== 4. The Competition Field (Dashboard) ==
-
-When you click a station, the '''dashboard''' shows full competition analysis from the target's perspective:
+Cyan bars show what the target is decoding. The '''count number''' tells you how crowded:
 
 {| class="wikitable"
-! Status !! Color !! Meaning !! Your Move
 |-
-| '''CONNECTED''' || Cyan || Target has heard you || '''You're in!''' Call with confidence.
+! Count !! Label Color !! Meaning !! Action
 |-
-| '''Clear''' || Green || No competition at target's location || '''Wide open.''' Easy QSO opportunity.
+| '''1-3''' || style="color:#00FFFF;" | Cyan || Ideal || '''Use this frequency'''
 |-
-| '''Low (1-3)''' || Default || Light competition || '''Good odds.''' May take a cycle or two.
+| '''4-5''' || style="color:#FFFF00;" | Yellow || Getting busy || Use if no better option
 |-
-| '''High (4-6)''' || Orange || Significant competition || '''Patience.''' Consider waiting for it to thin out.
-|-
-| '''PILEUP (7+)''' || Red || Heavy pileup at target || '''Difficult.''' Unless you have power, consider other targets.
-|-
-| '''Unknown''' || Gray || No perspective data available || '''No intel.''' Target's region isn't uploading to PSK Reporter.
+| '''6+''' || style="color:#FF8800;" | Orange || Crowded || Avoid if possible
 |}
 
-== 5. Tactical Scenarios ==
+'''Why 1-3 is ideal:''' WSJT-X decodes 2-3 overlapping signals well. Beyond that, weaker signals get lost.
 
-=== Scenario 1: Cyan bars visible ===
-The target station is uploading to PSK Reporter. You have '''direct intelligence'''. Trust the cyan display — transmit in gaps between cyan bars.
+== Reading the Score Graph (v1.3) ==
 
-=== Scenario 2: No cyan, but bright blue visible ===
-The target isn't uploading, but nearby stations are. The bright blue bars show what stations in their grid square hear. '''Good proxy''' — use it.
-
-=== Scenario 3: Only dark blue visible ===
-Limited geographic intelligence. The display shows global activity, which may not reflect the target's actual environment. '''Proceed with caution.'''
-
-=== Scenario 4: Red bar on target frequency ===
-A station the target can hear is transmitting on their frequency. '''Wait.''' The target cannot decode you through the interference. Watch for the red bar to clear.
-
-=== Scenario 5: Path shows "No Path" (orange) ===
-Reporters near the target exist but haven't heard you. The path '''may not be open'''. Consider:
-* Waiting for propagation to improve
-* Trying a different band
-* Increasing power if possible
-
-=== Scenario 6: Path shows "CONNECTED" (cyan) ===
-The target has heard you recently. '''This is the best case.''' Call them — you know the path works both ways.
-
-== Summary Table ==
+The middle section shows the algorithm's scoring:
 
 {| class="wikitable"
-! Color !! Location !! Status !! Meaning !! Your Move
 |-
-| '''Cyan''' || Band Map (top) || Tier 1 || Target hears this signal || Transmit in gaps — highest confidence
+! Color !! Meaning
 |-
-| '''Bright Blue''' || Band Map (top) || Tier 2 || Same grid hears this || Good proxy for target
+| style="color:#00FF00;" | '''Green''' || Excellent (score 85-100)
 |-
-| '''Red''' || Band Map (top) || Collision || Target jammed here || STOP — wait for it to clear
+| style="color:#00C8C8;" | '''Cyan''' || Good (score 60-84)
 |-
-| '''Green''' || Band Map (bottom) || Strong Local || You hear them well || Likely good path
+| style="color:#FFFF00;" | '''Yellow''' || Moderate (score 40-59)
 |-
-| '''Cyan''' || Path Column || CONNECTED || Target heard you || GO — call immediately
+| style="color:#FF8000;" | '''Orange''' || Poor (score 20-39)
 |-
-| '''Green''' || Path Column || Path Open || Nearby station heard you || Good odds
-|-
-| '''Orange''' || Path Column || No Path || Reporters exist, didn't hear you || Caution — path may not be open
-|-
-| '''Gray''' || Path Column || No Nearby Reporters || No data from region || Unknown — worth trying
-|-
-| '''Green''' || Dashboard || Clear || No competition at target || Easy opportunity
-|-
-| '''Red''' || Dashboard || PILEUP || 7+ stations calling || Difficult conditions
+| style="color:#FF3232;" | '''Red''' || Avoid (score 0-19)
 |}
+
+'''Line style:'''
+* '''Solid''' = Has proven data (reliable)
+* '''Dotted''' = Gap-based guess (less reliable)
+
+== Click-to-Set Frequency (v1.3) ==
+
+# Click anywhere on the band map
+# Green line jumps to that frequency
+# Read the Hz value from "Rec:" in the dashboard
+# Enter it in JTDX manually if needed
+# After 3 seconds, auto-calculation resumes
+
+== Quick Decision Tree ==
+
+<pre>
+Is there CYAN data (target uploading)?
+├── YES → Look for cyan bars with count 1-3
+│         These are PROVEN frequencies
+│
+└── NO (dotted score line) → Look for green peaks
+                              These are clear GAPS
+                              (less certain)
+
+Does PATH show CONNECTED or Path Open?
+├── YES → You have a chance — call!
+│
+└── NO → Consider a different target
+          or wait for conditions to change
+</pre>
+
+== Pro Tips ==
+
+# '''1-3 > Empty''' — A proven frequency with 1-3 signals beats an unknown gap
+# '''Watch the numbers''' — Cyan bar counts tell you more than colors alone
+# '''Solid > Dotted''' — Trust solid-line scores more than dotted
+# '''CONNECTED = Gold''' — If Path shows CONNECTED, call immediately
+# '''Click to explore''' — Use click-to-set to check specific frequencies
+
+== Keyboard Reference ==
+
+{| class="wikitable"
+|-
+! Key !! Action
+|-
+| Click band map || Set manual frequency (3s dwell)
+|-
+| Click decode row || Select as target
+|-
+| Double-click in WSJT-X || Select as target (via UDP)
+|}
+
+== Dashboard Quick Reference ==
+
+{| class="wikitable"
+|-
+! Field !! Meaning
+|-
+| '''Path''' || Can your signal reach this station?
+|-
+| '''Competition''' || How busy is the target's frequency?
+|-
+| '''Rec''' || Recommended TX frequency (Hz)
+|-
+| '''Cur''' || Your current TX frequency (Hz)
+|}
+
+== Troubleshooting Quick Fixes ==
+
+{| class="wikitable"
+|-
+! Problem !! Quick Fix
+|-
+| No decodes || Check UDP port = 2237 in both apps
+|-
+| Band map empty || Click a target station first
+|-
+| Path always "No Path" || Enter your callsign in Settings
+|-
+| Score line flat/dotted || Target not on PSK Reporter (normal)
+|-
+| App won't start || Click "More info" → "Run anyway" on SmartScreen
+|}
+
+== See Also ==
+
+* [[Home]] — Full feature overview
+* [[How-It-Works]] — Technical details
+* [[Help-and-Troubleshooting]] — Detailed problem solving
+
+[[Category:Quick Start]]
+[[Category:Guide]]
