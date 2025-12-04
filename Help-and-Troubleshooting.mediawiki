@@ -1,0 +1,391 @@
+= Help and Troubleshooting =
+
+This page covers common issues, frequently asked questions, and detailed explanations of QSO Predictor features.
+
+== Quick Start Checklist ==
+
+Before diving into troubleshooting, verify these essentials:
+
+# '''WSJT-X/JTDX is running''' and actively decoding
+# '''UDP Reporting is enabled''' in your logging program (see [[#UDP Configuration]])
+# '''Your callsign is entered''' in Settings → Station
+# '''Internet connection is active''' (required for PSK Reporter data)
+
+== Understanding the Display ==
+
+=== The Two Halves ===
+
+QSO Predictor's main window is divided into two sections:
+
+{| class="wikitable"
+|-
+! Section !! What It Shows !! When It's Active
+|-
+| '''Top Half''' (Decode Table) || All decoded stations from WSJT-X/JTDX || Always active when receiving decodes
+|-
+| '''Bottom Half''' (Band Map + Dashboard) || Target station's perspective - what THEY hear || Only when a target is selected
+|}
+
+'''Common Confusion:''' "The top half shows decodes but the bottom half is empty!"
+
+This is normal! The bottom half only activates when you select a target station. Either:
+* Click a row in the decode table, OR
+* Double-click a callsign in WSJT-X/JTDX
+
+=== Color Coding ===
+
+==== Decode Table - Path Column ====
+
+{| class="wikitable"
+|-
+! Color !! Status !! Meaning
+|-
+| style="background:#004040; color:#00FFFF;" | '''Cyan''' || CONNECTED || Target station has decoded YOUR signal specifically
+|-
+| style="background:#001100; color:#00FF00;" | '''Green''' || Path Open || Stations near target are hearing your region (path exists)
+|-
+| style="background:#111; color:#FFA500;" | '''Orange''' || No Path || Reporters near target exist but aren't hearing your signal
+|-
+| style="background:#111; color:#888888;" | '''Gray''' || No Nearby Reporters || No PSK Reporter data available for that area
+|}
+
+==== Band Map (Bottom Half) ====
+
+{| class="wikitable"
+|-
+! Color !! Tier !! What It Represents
+|-
+| style="background:#000; color:#00FFFF;" | '''Cyan''' || Tier 1 || Signals the target station is actually decoding (< 500 km from target)
+|-
+| style="background:#000; color:#00FF00;" | '''Green''' || Tier 2 || Signals heard in target's region (500-1500 km)
+|-
+| style="background:#000; color:#FFFF00;" | '''Yellow''' || Tier 3 || Signals heard in broader area (1500-3000 km)
+|-
+| style="background:#000; color:#666666;" | '''Gray''' || Global || Background activity (not target-specific)
+|}
+
+==== Frequency Recommendation Lines ====
+
+{| class="wikitable"
+|-
+! Line !! Meaning
+|-
+| '''Green horizontal line''' || Recommended TX frequency (best gap in activity)
+|-
+| '''Yellow vertical line''' || Your current TX frequency from WSJT-X/JTDX
+|-
+| '''Magenta marker''' || Target station's frequency
+|}
+
+=== Dashboard Fields ===
+
+{| class="wikitable"
+|-
+! Field !! Description
+|-
+| '''Target''' || Currently selected DX station callsign
+|-
+| '''UTC''' || Time of last decode from target
+|-
+| '''dB''' || Signal strength (green ≥0, yellow ≥-10, red <-10)
+|-
+| '''DT''' || Time delta
+|-
+| '''Freq''' || Audio frequency offset
+|-
+| '''Message''' || Last decoded message from target
+|-
+| '''Grid''' || Target's grid square
+|-
+| '''Prob %''' || Estimated QSO probability based on all factors
+|-
+| '''Path''' || Whether your signal reaches the target area
+|-
+| '''Competition''' || Activity level around target (pileup indicator)
+|-
+| '''Rec/Cur''' || Recommended frequency vs your current TX frequency
+|}
+
+== Common Problems and Solutions ==
+
+=== No Decodes Appearing ===
+
+'''Symptom:''' The decode table stays empty even though WSJT-X/JTDX shows decodes.
+
+'''Solutions:'''
+
+# '''Check UDP settings in WSJT-X/JTDX:'''
+#* File → Settings → Reporting
+#* Enable "UDP Server" 
+#* Set UDP Server address to: <code>127.0.0.1</code>
+#* Set UDP Server port to: <code>2237</code> (default)
+#* Ensure "Accept UDP Requests" is checked
+
+# '''Check QSO Predictor settings:'''
+#* Settings → Network
+#* Verify UDP Port matches WSJT-X/JTDX setting
+#* Default is 2237
+
+# '''Firewall issues:'''
+#* Windows Firewall may be blocking the connection
+#* Add an exception for QSO Predictor
+#* Or temporarily disable firewall to test
+
+# '''Multiple instances:'''
+#* Only one application can listen on a UDP port
+#* Close other logging programs that might be using the same port
+#* Or configure each program to use a different port
+
+=== Band Map Shows "No Perspective Data" ===
+
+'''Symptom:''' You've selected a target but the bottom band map shows no colored dots.
+
+'''Causes and Solutions:'''
+
+# '''No PSK Reporter coverage near target:'''
+#* Some areas have sparse reporter coverage
+#* Check [https://pskreporter.info PSK Reporter] directly to verify
+
+# '''Target grid unknown:'''
+#* If the target hasn't transmitted their grid, we can't calculate distances
+#* Wait for them to send a CQ with grid, or manually look up their grid
+
+# '''Internet connectivity:'''
+#* PSK Reporter data requires internet access
+#* Check your connection
+
+# '''New session:'''
+#* PSK Reporter data accumulates over time
+#* Wait 2-3 minutes for data to build up
+
+=== Path Shows "No Path" But I Can Hear Them ===
+
+'''Understanding:''' The Path indicator shows whether YOUR signal reaches the TARGET's area, not whether you can hear them.
+
+Propagation is often asymmetric:
+* You may hear a strong DX station (good path TO you)
+* But they may not hear you (poor path FROM you)
+
+QSO Predictor helps identify this asymmetry so you don't waste time calling stations that can't hear you.
+
+=== "CONNECTED" Status Disappeared ===
+
+'''Symptom:''' Path showed CONNECTED but now shows something else.
+
+'''Explanation:''' 
+* CONNECTED means the target decoded your signal recently
+* PSK Reporter data has a ~10-15 minute window
+* If you haven't transmitted recently, the status will revert
+* This is normal - just means no fresh confirmation
+
+=== Frequency Recommendation Jumps Around ===
+
+'''Previous behavior:''' The green recommendation line would chase every marginal improvement.
+
+'''Current behavior (v1.2+):''' "Sticky" recommendations that only move when:
+* Your current frequency gets crowded
+* Current gap becomes too narrow (<50 Hz)
+* A significantly better gap opens (50%+ wider)
+
+If you're still seeing excessive jumping, ensure you're running the latest version.
+
+=== Band Changes Require Restart ===
+
+'''Symptom:''' Changed bands in WSJT-X/JTDX but QSO Predictor still shows old band.
+
+'''Expected behavior:''' Band should switch automatically via UDP status messages.
+
+'''If not working:'''
+# Verify WSJT-X/JTDX is sending status updates (check UDP settings)
+# Try clicking a decode on the new band to force refresh
+# As last resort, restart QSO Predictor
+
+=== Wrong Callsign / "Who Hears Me" Not Working ===
+
+'''Symptom:''' Path always shows "No Path" even when you know you're being heard.
+
+'''Cause:''' Callsign mismatch between QSO Predictor and PSK Reporter.
+
+'''Solution:'''
+# Go to Settings → Station
+# Verify your callsign is entered EXACTLY as it appears on PSK Reporter
+# Include any portable designators (e.g., W1ABC/4)
+# Callsign is case-insensitive (automatically normalized)
+
+'''Technical note:''' QSO Predictor tracks when your specific callsign is decoded by stations near your target. If the callsign doesn't match, this tracking fails silently.
+
+=== Application Won't Start ===
+
+'''Windows SmartScreen warning:'''
+* Click "More info" → "Run anyway"
+* This appears because the app isn't code-signed (open source project)
+
+'''Missing DLL errors:'''
+* Install [https://aka.ms/vs/17/release/vc_redist.x64.exe Visual C++ Redistributable]
+* Restart after installation
+
+'''Python errors (running from source):'''
+* Ensure Python 3.10+ is installed
+* Run: <code>pip install -r requirements.txt</code>
+* Verify PyQt6 installed correctly
+
+=== High CPU Usage ===
+
+'''Normal operation:''' 5-15% CPU during active decoding.
+
+'''If higher:'''
+# Close and reopen after extended sessions (memory cleanup)
+# Reduce decode table history (older versions kept unlimited rows)
+# Check if antivirus is scanning the application repeatedly
+
+== Configuration Reference ==
+
+=== UDP Configuration ===
+
+{| class="wikitable"
+|-
+! Setting !! Location !! Default !! Notes
+|-
+| UDP Port || Settings → Network || 2237 || Must match WSJT-X/JTDX
+|-
+| Multicast || Settings → Network || Disabled || Enable only if using multiple clients
+|}
+
+'''WSJT-X Setup:'''
+# File → Settings → Reporting tab
+# Check "Enable UDP Server"
+# Address: <code>127.0.0.1</code>
+# Port: <code>2237</code>
+# Check "Accept UDP requests"
+
+'''JTDX Setup:'''
+# File → Settings → Reporting tab  
+# Same settings as WSJT-X
+
+=== Station Configuration ===
+
+{| class="wikitable"
+|-
+! Setting !! Purpose !! Example
+|-
+| Callsign || Your callsign for "who hears me" tracking || W1ABC
+|-
+| Grid || Your grid square (auto-detected from WSJT-X if not set) || FN43
+|}
+
+=== Display Settings ===
+
+{| class="wikitable"
+|-
+! Setting !! Purpose !! Default
+|-
+| Window Geometry || Saves window size/position || Auto-saved on exit
+|}
+
+== Frequently Asked Questions ==
+
+=== What's the difference between QSO Predictor and PSK Reporter? ===
+
+'''PSK Reporter''' shows who heard YOU - your signal propagation outward.
+
+'''QSO Predictor''' shows what THEY hear - the DX station's perspective inward.
+
+This is the "view from the other end" - you see the competition and conditions at the DX station's location, not just your own.
+
+=== Does this replace GridTracker/JTAlert/etc? ===
+
+No! QSO Predictor is complementary:
+
+{| class="wikitable"
+|-
+! Tool !! Primary Purpose !! Use With QSO Predictor?
+|-
+| GridTracker || Visual mapping, worked grids || Yes - different data
+|-
+| JTAlert || Alerts for wanted calls/grids || Yes - different purpose
+|-
+| PSK Reporter || Verify YOUR signal propagation || Yes - opposite perspective
+|-
+| RBN || CW skimmer network || Yes - different mode focus
+|}
+
+=== Why does Prob % vary so much? ===
+
+The probability calculation considers multiple factors:
+* Signal strength (their signal to you)
+* Path status (your signal to them)
+* Competition level (pileup size)
+* Historical patterns
+
+A station might be S9 to you but have a 20% probability if:
+* They're not hearing your area (No Path)
+* They're in a massive pileup (High Competition)
+
+=== Can I use this with FT4? ===
+
+Yes! QSO Predictor works with both FT8 and FT4. The mode is detected automatically from WSJT-X/JTDX.
+
+=== Does this work with JS8Call? ===
+
+Not currently. JS8Call uses a different protocol and message format. This may be added in a future version.
+
+=== Is my data sent anywhere? ===
+
+QSO Predictor:
+* '''Receives''' PSK Reporter data via MQTT (public feed)
+* '''Does NOT submit''' any spots or data
+* Your callsign is used locally only to track "who hears me"
+
+Your WSJT-X/JTDX still handles PSK Reporter submission separately.
+
+== Getting More Help ==
+
+=== Check for Updates ===
+
+Help → Check for Updates
+
+Or visit: https://github.com/wu2c-peter/qso-predictor/releases
+
+=== Report a Bug ===
+
+Open an issue: https://github.com/wu2c-peter/qso-predictor/issues
+
+Please include:
+* QSO Predictor version (Help → About)
+* Operating system
+* WSJT-X or JTDX version
+* Steps to reproduce the problem
+* Screenshots if applicable
+
+=== Feature Requests ===
+
+Use GitHub Issues with the "enhancement" label.
+
+=== Community Discussion ===
+
+* GitHub Discussions (if enabled)
+* Amateur radio forums and groups
+
+== Keyboard Shortcuts ==
+
+{| class="wikitable"
+|-
+! Key !! Action
+|-
+| F1 || Open Wiki/Documentation
+|-
+| F5 || Force refresh PSK Reporter data
+|}
+
+== Version History ==
+
+See [[Changelog]] for detailed release notes.
+
+== See Also ==
+
+* [[Home|Home - Quick Start Guide]]
+* [[How-It-Works|Technical Details]]
+* [[Changelog|Version History]]
+
+[[Category:Help]]
+[[Category:Troubleshooting]]
