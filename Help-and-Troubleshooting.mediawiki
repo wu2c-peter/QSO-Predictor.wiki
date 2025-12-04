@@ -70,7 +70,7 @@ This is normal! The bottom half only activates when you select a target station.
 |-
 ! Line !! Meaning
 |-
-| '''Green horizontal line''' || Recommended TX frequency (best gap in activity)
+| '''Green vertical line''' || Recommended TX frequency (best gap in activity)
 |-
 | '''Yellow vertical line''' || Your current TX frequency from WSJT-X/JTDX
 |-
