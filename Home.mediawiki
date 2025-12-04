@@ -1,87 +1,169 @@
 = QSO Predictor =
 
-The selling point of QSO Predictor comes down to '''Local Reality''' (JTDX) vs. '''Target Reality''' (QSO Predictor).
+'''Real-Time Tactical Assistant for FT8 & FT4'''
 
-JTDX/WSJT-X shows you what is hitting ''your'' antenna. QSO Predictor shows you what is happening at ''the DX station's'' antenna.
+''Version 1.3.0 — The Smart Frequency Update''
 
-== Table of Contents ==
-* [[#1. The Target Perspective Revolution|1. The Target Perspective Revolution]]
-* [[#2. The "Hidden QRM" Problem (The Killer Feature)|2. The "Hidden QRM" Problem]]
-* [[#3. The "Path Status" Reality Check|3. The "Path Status" Reality Check]]
-* [[#4. Pileup Management (Moneyball Strategy)|4. Pileup Management]]
-* [[#5. Physics-Accurate Bandwidth|5. Physics-Accurate Bandwidth]]
-* [[#Summary Comparison|Summary Comparison]]
+== The Problem ==
 
-== 1. The Target Perspective Revolution ==
+You're calling a DX station. No response. Is the band dead? Is your signal too weak? Or are you buried under a pileup you can't even hear?
 
-'''New in v1.2.0''' — This is the breakthrough feature.
+Today's tools show you the band from '''your''' perspective — who you're decoding, who's spotting you. They don't show you what's happening at the '''DX station's''' end.
 
-* '''JTDX View:''' You see global band activity. A pileup in Europe, activity in Asia, signals from South America — all mixed together.
-* '''QSO Predictor View:''' When you click on a target station, the band map reconstructs ''their'' RF environment using geographic tiering:
-** '''Cyan:''' What the target directly reports hearing
-** '''Bright Blue:''' What stations in the same grid square hear
-** '''Medium Blue:''' What stations in the same field hear
-** '''Dark Blue:''' Global background (low confidence)
-* '''The Advantage:''' A pileup visible from Europe may not exist at a target in Japan. Now you see the target's reality, not a global average.
+== The Solution ==
 
-== 2. The "Hidden QRM" Problem (The Killer Feature) ==
+QSO Predictor shows you the "view from the other end." Using PSK Reporter data, it builds a picture of band conditions at the target's location — what signals are arriving there, how crowded each frequency is, and whether your signal path is open.
 
-* '''JTDX View:''' You look at the JTDX waterfall. Frequency 1250Hz looks perfectly clear. You start calling. No reply. You don't know why.
-* '''QSO Predictor View:''' The band map shows a Cyan or Bright Blue bar at 1250Hz — the ''target'' (or a station near them) is hearing someone there. You can't hear them, but the target can.
-* '''The Advantage:''' The band map tells you: "Don't transmit here. You are clear locally, but you will be QRM at the target's end."
+The result: fewer wasted calls, smarter frequency choices, better target selection.
 
-== 3. The "Path Status" Reality Check ==
+== Quick Start (Windows) ==
 
-* '''JTDX View:''' You see VK3XYZ coming in at -10 dB. Strong signal! You call for 10 minutes. Nothing.
-* '''QSO Predictor View:''' The '''Path''' column shows "No Path" (orange) — reporters exist near VK3XYZ, but none have heard you. The path isn't open.
-* '''The Advantage:''' You stop wasting time on one-way paths. Focus on stations showing "CONNECTED" (cyan) or "Path Open" (green) — you ''know'' propagation is working.
+# Download the latest <code>.zip</code> from [https://github.com/wu2c-peter/qso-predictor/releases Releases]
+# Extract and run <code>QSO Predictor.exe</code>
+# '''First run:''' Windows SmartScreen may warn about an unrecognized app. Click "More info" → "Run anyway"
+# Configure WSJT-X/JTDX: Settings → Reporting → UDP Server = <code>127.0.0.1</code>, Port = <code>2237</code>
+# Start decoding — select a target station to see their perspective
+
+== Understanding the Display ==
+
+[[File:band-map-layout.png|right|400px|Band Map Layout]]
+
+The band map has three sections:
+
+=== Top Section: Target Perspective ===
+
+What the target station (and nearby stations) are hearing. Color-coded by geographic proximity:
 
 {| class="wikitable"
-! Path Status !! Color !! Meaning
 |-
-| '''CONNECTED''' || Cyan || Target has heard you — call them!
+! Color !! Source !! Meaning
 |-
-| '''Path Open''' || Green || Station near target heard you — propagation confirmed
+| style="background:#000; color:#00FFFF;" | '''Cyan''' || Target Station || Signals the target is actually decoding
 |-
-| '''No Path''' || Orange || Reporters exist but haven't heard you
+| style="background:#000; color:#508CFF;" | '''Bright Blue''' || Same Grid || Stations in same 4-char grid hear these
 |-
-| '''No Nearby Reporters''' || Gray || No data — unknown
+| style="background:#000; color:#3C64B4;" | '''Medium Blue''' || Same Field || Stations in same 2-char field hear these
+|-
+| style="background:#000; color:#283C64;" | '''Dark Blue''' || Global || Background activity (less relevant)
 |}
 
-== 4. Pileup Management (Moneyball Strategy) ==
-
-* '''JTDX View:''' You see a rare station. You double-click. JTDX sets your TX frequency blindly.
-* '''QSO Predictor View:''' Click the station. The '''dashboard''' shows Competition from the ''target's perspective'':
-** If the target hears 7+ callers → "PILEUP" (red) — tough odds
-** If the target hears 0-1 callers → "Clear" (green) — go for it
-* '''The Advantage:''' You stop chasing the "shiny object" that 100 other people are chasing. You focus on stations where you can actually get through.
-
-== 5. Physics-Accurate Bandwidth ==
-
-* '''JTDX View:''' The standard waterfall is often just a heatmap.
-* '''QSO Predictor View:''' Signals are rendered as '''50Hz wide bars''' — the actual physics of an FT8 signal.
-* '''The Advantage:''' You can "thread the needle," finding a 60Hz gap between two strong stations that would otherwise look too narrow.
-
-== Summary Comparison ==
+'''New in v1.3:''' Cyan bars now show '''count numbers''' indicating how many signals are stacked at each frequency:
 
 {| class="wikitable"
-! Feature !! JTDX / WSJT-X !! QSO Predictor
 |-
-| '''Data Source''' || Your Antenna (Local Audio) || Target's Region (MQTT Stream)
+! Count !! Bar Color !! Label !! What It Means
 |-
-| '''Perspective''' || What you hear || What the target hears
+| '''1-3''' || Bright Cyan || style="color:#00FFFF;" | Cyan || '''Ideal''' — proven frequency, not saturated
 |-
-| '''Interference''' || Shows noise you hear || Shows QRM the target hears
+| '''4-5''' || Cyan-Blue || style="color:#FFFF00;" | Yellow || Warning — getting crowded
 |-
-| '''Path Status''' || Unknown || CONNECTED / Path Open / No Path / No Nearby Reporters
-|-
-| '''Competition''' || Unknown || Clear / Low / High / PILEUP (from target's view)
-|-
-| '''Blind Spots''' || Can't see who you can't hear || Sees via nearby reporters
-|-
-| '''Selection''' || Based on Signal Strength (dB) || Based on Probability of Success (%)
-|-
-| '''Metaphor''' || Single Player (You vs. Radio) || Multiplayer (You vs. The World)
+| '''6+''' || Dim Blue || style="color:#FF8800;" | Orange || Crowded — decoder performance degrades
 |}
 
-'''In military terms: JTDX is your binoculars. QSO Predictor is a satellite feed showing the target's position — and who else is shooting at them.'''
+=== Middle Section: Score Graph ===
+
+'''New in v1.3:''' A visual representation of the recommendation algorithm's scoring across all frequencies.
+
+{| class="wikitable"
+|-
+! Score !! Color !! Meaning
+|-
+| 85-100 || style="color:#00FF00;" | Green || Excellent — proven with 1-3 signals
+|-
+| 60-84 || style="color:#00C8C8;" | Cyan || Good — proven or clear gap
+|-
+| 40-59 || style="color:#FFFF00;" | Yellow || Moderate — unproven or light congestion
+|-
+| 20-39 || style="color:#FF8000;" | Orange || Poor — crowded area
+|-
+| 0-19 || style="color:#FF3232;" | Red || Avoid — blocked or edge
+|}
+
+'''Line style matters:'''
+* '''Solid line''' = Algorithm has tier1 (proven) data
+* '''Dotted line''' = Gap-based scoring only (no perspective data)
+
+=== Bottom Section: Your Local Decodes ===
+
+What your radio is receiving, color-coded by signal strength:
+
+{| class="wikitable"
+|-
+! Color !! SNR !! Meaning
+|-
+| style="background:#000; color:#00FF00;" | Green || > 0 dB || Strong
+|-
+| style="background:#000; color:#FFFF00;" | Yellow || -10 to 0 dB || Medium
+|-
+| style="background:#000; color:#FF3232;" | Red || < -10 dB || Weak
+|}
+
+== The Overlay Lines ==
+
+{| class="wikitable"
+|-
+! Line !! Color !! Meaning
+|-
+| Target || style="color:#FF00FF;" | Magenta || Target station's TX frequency
+|-
+| TX || style="color:#FFFF00;" | Yellow (dotted) || Your current TX frequency
+|-
+| Rec || style="color:#00FF00;" | Green || Recommended TX frequency
+|}
+
+== Click-to-Set Frequency ==
+
+'''New in v1.3:''' Click anywhere on the band map to manually set the recommended frequency. The green line jumps to your click position and dwells for 3 seconds (countdown shown), then resumes auto-calculation.
+
+Use this to read off a specific frequency from the Rec display for manual entry into JTDX.
+
+== The Path Column ==
+
+The decode table's '''Path''' column shows whether your signal reaches each station's area:
+
+{| class="wikitable"
+|-
+! Status !! Color !! Meaning
+|-
+| '''CONNECTED''' || style="color:#00FFFF;" | Cyan || Target has decoded YOUR signal — call them!
+|-
+| '''Path Open''' || style="color:#00FF00;" | Green || Stations near target heard you — path confirmed
+|-
+| '''No Path''' || style="color:#FFA500;" | Orange || Reporters exist but haven't heard you
+|-
+| '''No Nearby Reporters''' || style="color:#888;" | Gray || No data from that region
+|}
+
+== Basic Workflow ==
+
+# '''Start QSO Predictor''' and let it connect to WSJT-X/JTDX
+# '''Wait for decodes''' to populate the table
+# '''Select a target''' — click a row or double-click in WSJT-X/JTDX
+# '''Read the band map:'''
+#* Look for cyan bars with counts of '''1-3''' (ideal frequencies)
+#* Check the score graph for green peaks
+#* Avoid areas with counts of '''6+''' (crowded)
+# '''Check the Path column''' — CONNECTED or Path Open means you have a chance
+# '''Set your TX frequency''' to a high-scoring spot
+
+== Pro Tips ==
+
+# '''Watch the count numbers.''' Cyan bars showing "1", "2", or "3" are your best bets.
+# '''Use the score graph.''' Green peaks = algorithm's top recommendations.
+# '''Solid vs dotted matters.''' Trust solid-line scores more than dotted (gap-based guessing).
+# '''Click to explore.''' Click the band map to read off specific frequencies.
+# '''CONNECTED is gold.''' If Path shows CONNECTED, the target already heard you — call!
+# '''Proven > Empty.''' A frequency where the target IS decoding (1-3 signals) beats an empty gap.
+
+== See Also ==
+
+* [[How-It-Works]] — Technical details and algorithm explanation
+* [[Help-and-Troubleshooting]] — Common problems and solutions
+* [[Changelog]] — Version history
+
+== Links ==
+
+* [https://github.com/wu2c-peter/qso-predictor GitHub Repository]
+* [https://github.com/wu2c-peter/qso-predictor/releases Download Latest Release]
+
+[[Category:Main]]
