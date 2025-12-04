@@ -182,7 +182,7 @@ QSO Predictor helps identify this asymmetry so you don't waste time calling stat
 
 '''Previous behavior:''' The green recommendation line would chase every marginal improvement.
 
-'''Current behavior (v1.2+):''' "Sticky" recommendations that only move when:
+'''Current behavior (v1.9+):''' "Sticky" recommendations that only move when:
 * Your current frequency gets crowded
 * Current gap becomes too narrow (<50 Hz)
 * A significantly better gap opens (50%+ wider)
