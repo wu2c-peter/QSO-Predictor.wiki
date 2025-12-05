@@ -1,200 +1,251 @@
-= Quick Usage Guide =
+# Quick Usage Guide
 
-'''QSO Predictor v1.3 — Get Started in 5 Minutes'''
+**Operational workflows for QSO Predictor v2.0**
 
-== Setup (One Time) ==
+## First-Time Setup
 
-=== 1. Configure WSJT-X or JTDX ===
+### 1. Install and Configure
 
-File → Settings → Reporting:
-* UDP Server: <code>127.0.0.1</code>
-* UDP Port: <code>2237</code>
-* ☑ Accept UDP Requests
+1. Download from [Releases](https://github.com/wu2c-peter/qso-predictor/releases)
+2. Run `QSO Predictor.exe`
+3. Configure your logging program:
+   - **WSJT-X:** Settings → Reporting → UDP Server = `127.0.0.1`, Port = `2237`
+   - **JTDX:** Settings → Reporting → UDP Server = `127.0.0.1`, Port = `2237`
+4. Set your callsign: File → Settings → My Callsign
 
-=== 2. Enter Your Callsign ===
+### 2. Initialize Local Intelligence
 
-In QSO Predictor: Settings → Station → Your Callsign
+**This step is essential for v2.0 features:**
 
-''This enables "Path" tracking — shows which stations can hear you.''
+1. Go to **Tools → Train Models**
+2. Click **"Bootstrap from Logs"**
+3. Wait 10-30 seconds (analyzes last 14 days of ALL.TXT)
+4. You'll see: stations analyzed, persona distribution
 
-== Basic Operation ==
+**What bootstrap does:**
+- Scans your WSJT-X/JTDX log files
+- Builds behavioral profiles for stations you've observed
+- Enables persona-based prediction for those stations
 
-=== Step 1: Let It Populate ===
+**Re-run bootstrap** after major operating sessions to update profiles.
 
-Start QSO Predictor alongside WSJT-X/JTDX. Wait for decodes to appear in the table (usually 15-30 seconds).
+## Basic Operating Workflow
 
-=== Step 2: Select a Target ===
+### Step 1: Select a Target
 
-'''Either:'''
-* Click a row in QSO Predictor's decode table, '''OR'''
-* Double-click a callsign in WSJT-X/JTDX
+**Three ways to select:**
+- Click a row in QSO Predictor's decode table
+- Double-click a decode in WSJT-X/JTDX (updates automatically)
+- The selected station becomes the "target perspective"
 
-The band map activates showing the target's perspective.
+### Step 2: Read the Band Map
 
-=== Step 3: Read the Display ===
+**Top section (Target Perspective):**
+- Shows what the target station's region hears
+- Cyan bars = signals the target is actually decoding
+- Count numbers show signal density (1-3 ideal, 6+ crowded)
 
-{| class="wikitable" style="width:100%"
-|-
-! Section !! What It Shows
-|-
-| '''Top''' || What the TARGET hears (cyan = their decodes)
-|-
-| '''Middle''' || Score graph (green peaks = best frequencies)
-|-
-| '''Bottom''' || What YOU hear (your local decodes)
-|}
+**Middle section (Score Graph):**
+- Green peaks = algorithm's top recommendations
+- Solid line = based on proven data
+- Dotted line = gap-based estimate (less certain)
 
-=== Step 4: Find Your Frequency ===
+**Bottom section (Your Decodes):**
+- What your radio is receiving
+- Cross-reference with top to find clear spots
 
-'''Look for:'''
-* Cyan bars with count '''1-3''' (ideal — proven, not crowded)
-* Green peaks in the score graph
-* The green "Rec" line (algorithm's recommendation)
+### Step 3: Check the Insights Panel
 
-'''Avoid:'''
-* Cyan bars with count '''6+''' (orange label — too crowded)
-* Red bars (collision with target's frequency)
-* Red areas in score graph
+**Pileup Status:**
+- How many callers are competing
+- Your rank if you're calling
+- "Calling (clear)" = you're the only one visible
 
-=== Step 5: Check Your Path ===
+**Target Behavior:**
+- Pattern: Loudest First / Methodical / Random
+- Confidence bar: How certain is the prediction?
+- Source: Live (from current session), Historical (from logs), Persona (inferred)
 
-Look at the '''Path''' column:
+**Success Prediction:**
+- Probability percentage
+- Key factors affecting your odds
 
-{| class="wikitable"
-|-
-| style="color:#00FFFF;" | '''CONNECTED''' || Target heard you — call them!
-|-
-| style="color:#00FF00;" | '''Path Open''' || Stations near target heard you
-|-
-| style="color:#FFA500;" | '''No Path''' || Not reaching that area yet
-|-
-| style="color:#888;" | '''No Nearby Reporters''' || Unknown
-|}
+**Strategy Recommendation:**
+- **CALL NOW:** Conditions favorable, go for it
+- **WAIT:** Pileup too heavy or poor timing
+- **TRY LATER:** Path issues or target busy
 
-== Reading the Cyan Bars (v1.3) ==
+### Step 4: Choose Your Frequency
 
-Cyan bars show what the target is decoding. The '''count number''' tells you how crowded:
+**The green line** shows the recommended TX frequency.
 
-{| class="wikitable"
-|-
-! Count !! Label Color !! Meaning !! Action
-|-
-| '''1-3''' || style="color:#00FFFF;" | Cyan || Ideal || '''Use this frequency'''
-|-
-| '''4-5''' || style="color:#FFFF00;" | Yellow || Getting busy || Use if no better option
-|-
-| '''6+''' || style="color:#FF8800;" | Orange || Crowded || Avoid if possible
-|}
+**Click-to-Set:** Click anywhere on the band map to manually set frequency. Green line jumps there for 3 seconds, then resumes auto-calculation.
 
-'''Why 1-3 is ideal:''' WSJT-X decodes 2-3 overlapping signals well. Beyond that, weaker signals get lost.
+**Reading the Rec display:** Shows Hz offset. Enter this manually in JTDX if needed.
 
-== Reading the Score Graph (v1.3) ==
+### Step 5: Time Your Call
 
-The middle section shows the algorithm's scoring:
+Use the strategy recommendation plus your own judgment:
+- CONNECTED status = immediate priority
+- Low pileup + good path = call now
+- Heavy pileup + weak signal = consider waiting
 
-{| class="wikitable"
-|-
-! Color !! Meaning
-|-
-| style="color:#00FF00;" | '''Green''' || Excellent (score 85-100)
-|-
-| style="color:#00C8C8;" | '''Cyan''' || Good (score 60-84)
-|-
-| style="color:#FFFF00;" | '''Yellow''' || Moderate (score 40-59)
-|-
-| style="color:#FF8000;" | '''Orange''' || Poor (score 20-39)
-|-
-| style="color:#FF3232;" | '''Red''' || Avoid (score 0-19)
-|}
+## Tactical Scenarios
 
-'''Line style:'''
-* '''Solid''' = Has proven data (reliable)
-* '''Dotted''' = Gap-based guess (less reliable)
+### Scenario: Target is a "Contest Op"
 
-== Click-to-Set Frequency (v1.3) ==
+**Signs:**
+- Pattern shows "Loudest First"
+- High QSO rate
+- Persona: "Contest Op"
 
-# Click anywhere on the band map
-# Green line jumps to that frequency
-# Read the Hz value from "Rec:" in the dashboard
-# Enter it in JTDX manually if needed
-# After 3 seconds, auto-calculation resumes
+**Your strategy:**
+- Maximize your signal strength
+- Power and antenna matter most
+- If you're weak, wait for pileup to thin
+- Consider timing at the edge of good propagation when big guns fade
 
-== Quick Decision Tree ==
+### Scenario: Target is "Methodical"
 
-<pre>
-Is there CYAN data (target uploading)?
-├── YES → Look for cyan bars with count 1-3
-│         These are PROVEN frequencies
-│
-└── NO (dotted score line) → Look for green peaks
-                              These are clear GAPS
-                              (less certain)
+**Signs:**
+- Pattern shows "Methodical" or "Low → High"
+- Steady QSO rate
+- Works callers in frequency order
 
-Does PATH show CONNECTED or Path Open?
-├── YES → You have a chance — call!
-│
-└── NO → Consider a different target
-          or wait for conditions to change
-</pre>
+**Your strategy:**
+- Be patient—they'll get to you
+- Persistence beats power
+- Don't chase the frequency; pick a spot and stay
+- Watch for their sweep pattern
 
-== Pro Tips ==
+### Scenario: Target is "Random/Fair"
 
-# '''1-3 > Empty''' — A proven frequency with 1-3 signals beats an unknown gap
-# '''Watch the numbers''' — Cyan bar counts tell you more than colors alone
-# '''Solid > Dotted''' — Trust solid-line scores more than dotted
-# '''CONNECTED = Gold''' — If Path shows CONNECTED, call immediately
-# '''Click to explore''' — Use click-to-set to check specific frequencies
+**Signs:**
+- Pattern shows "Random"
+- No clear frequency or SNR preference
 
-== Keyboard Reference ==
+**Your strategy:**
+- Equal opportunity for all
+- Persistence is key
+- Being loud doesn't guarantee priority
+- May be using auto-sequence and picking randomly
 
-{| class="wikitable"
-|-
-! Key !! Action
-|-
-| Click band map || Set manual frequency (3s dwell)
-|-
-| Click decode row || Select as target
-|-
-| Double-click in WSJT-X || Select as target (via UDP)
-|}
+### Scenario: Unknown Station
 
-== Dashboard Quick Reference ==
+**What you'll see:**
+- "Observing..." in the behavior panel
+- Low or no confidence
+- System is watching their current session
 
-{| class="wikitable"
-|-
-! Field !! Meaning
-|-
-| '''Path''' || Can your signal reach this station?
-|-
-| '''Competition''' || How busy is the target's frequency?
-|-
-| '''Rec''' || Recommended TX frequency (Hz)
-|-
-| '''Cur''' || Your current TX frequency (Hz)
-|}
+**What to do:**
+- Watch the first 3-5 QSOs
+- Pattern detection kicks in automatically
+- Confidence will increase as data accumulates
+- Persona matching provides baseline prediction
 
-== Troubleshooting Quick Fixes ==
+### Scenario: "No Nearby Reporters"
 
-{| class="wikitable"
-|-
-! Problem !! Quick Fix
-|-
-| No decodes || Check UDP port = 2237 in both apps
-|-
-| Band map empty || Click a target station first
-|-
-| Path always "No Path" || Enter your callsign in Settings
-|-
-| Score line flat/dotted || Target not on PSK Reporter (normal)
-|-
-| App won't start || Click "More info" → "Run anyway" on SmartScreen
-|}
+**What it means:**
+- No PSK Reporter data from target's region
+- Can't verify path status
+- Target perspective may be limited
 
-== See Also ==
+**What to do:**
+- Check if target uploads to PSK Reporter (many don't)
+- Rely on Local Intelligence (behavior prediction still works)
+- Use field-level or global perspective as approximation
+- Consider this a "blind" call with unknown competition
 
-* [[Home]] — Full feature overview
-* [[How-It-Works]] — Technical details
-* [[Help-and-Troubleshooting]] — Detailed problem solving
+### Scenario: Heavy Pileup (7+ callers)
 
-[[Category:Quick Start]]
-[[Category:Guide]]
+**Signs:**
+- Pileup status shows "HIGH" or "PILEUP"
+- Many cyan bars at target's frequency
+- Counts of 6+ at popular frequencies
+
+**Your strategy:**
+- Find frequencies with counts of 1-3 instead
+- Consider waiting for pileup to thin
+- Check if you have any path advantage (CONNECTED or Path Open)
+- Time your calls for propagation peaks
+
+## Advanced Techniques
+
+### Using Purist Mode
+
+For offline operation (contests, portable, or preference):
+
+1. **Bootstrap first** while you have internet
+2. Local Intelligence works entirely offline
+3. PSK Reporter features will be disabled
+4. Behavior predictions continue from historical data
+
+### Click-to-Explore Frequencies
+
+1. Click anywhere on the band map
+2. Green line jumps to that frequency
+3. Rec display shows the Hz value
+4. Countdown shows dwell time (3 seconds)
+5. Manual entry into JTDX if auto-TX not configured
+
+### Interpreting Confidence Levels
+
+**High confidence (>70%):**
+- Based on multiple observations
+- Historical data or live session
+- Trust the prediction
+
+**Medium confidence (40-70%):**
+- Limited data or persona-based
+- Use as guidance, not certainty
+- Watch for confirmation
+
+**Low confidence (<40%):**
+- Few observations
+- Inferred from similar stations
+- Treat as educated guess
+
+### Re-running Bootstrap
+
+**When to re-bootstrap:**
+- After major contests
+- After DXpedition activity
+- Weekly for active operators
+- When predictions seem stale
+
+**How:**
+- Tools → Train Models → Bootstrap from Logs
+- Takes 10-30 seconds
+- Updates all behavioral profiles
+
+## Pro Tips
+
+1. **CONNECTED is gold.** If Path shows CONNECTED, drop everything and call—the target already decoded you.
+
+2. **Count numbers matter.** Frequencies showing "1", "2", or "3" are ideal. "6+" means saturation—avoid.
+
+3. **Solid vs dotted.** Solid score line = proven data. Trust it more than dotted (gap-based guessing).
+
+4. **Persona predicts behavior.** A Contest Op will almost always pick the loudest signal. Adjust strategy accordingly.
+
+5. **Click to read frequencies.** Click the band map to set the green line, then read the exact Hz from the Rec display.
+
+6. **Bootstrap regularly.** Fresh data means better predictions. Re-run after active periods.
+
+7. **Watch the pattern evolve.** Unknown stations start as "Observing..." but classification improves with each QSO you witness.
+
+8. **Use the Path column.** Sort by Path to find stations where you have confirmed propagation.
+
+## Keyboard Shortcuts
+
+| Key | Action |
+|-----|--------|
+| Ctrl+S | Open Settings |
+| Ctrl+R | Reset target selection |
+| F5 | Refresh display |
+
+## See Also
+
+- [[Home]] — Overview and quick start
+- [[QSO-Predictor-How-and-Why-It-Works]] — Technical details
+- [[Help-and-Troubleshooting]] — Common problems
