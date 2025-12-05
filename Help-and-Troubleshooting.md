@@ -49,15 +49,25 @@
    - Port: `2237`
    - "Accept UDP Requests" checked
 
-2. **Firewall:**
+2. **Using Multicast? (JTAlert, N3FJP users)**
+   - If JTDX is configured for multicast (e.g., `239.0.0.2`)
+   - Edit your QSO Predictor config file: `%USERPROFILE%\.qso-predictor\config.ini`
+   - Add under `[NETWORK]`:
+     ```
+     udp_ip = 239.0.0.2
+     udp_port = 2237
+     ```
+   - QSO Predictor will join the multicast group alongside your other apps
+
+3. **Firewall:**
    - Windows Firewall may block UDP
    - Add exception for port 2237
 
-3. **Port conflict:**
+4. **Port conflict:**
    - Another application using port 2237?
    - Try different port (change in both WSJT-X and QSO Predictor settings)
 
-4. **WSJT-X/JTDX actually running:**
+5. **WSJT-X/JTDX actually running:**
    - Is it decoding? Check its own display first
 
 ### "UDP Bound to 2237" But No Data
