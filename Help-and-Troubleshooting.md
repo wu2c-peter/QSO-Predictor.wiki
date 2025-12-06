@@ -51,8 +51,10 @@
 
 2. **Using Multicast? (JTAlert, N3FJP users)**
    - If JTDX is configured for multicast (e.g., `239.0.0.2`)
-   - Edit your QSO Predictor config file: `%USERPROFILE%\.qso-predictor\config.ini`
-   - Add under `[NETWORK]`:
+   - Edit your QSO Predictor config file:
+     - Windows: `%APPDATA%\QSO Predictor\qso_predictor.ini`
+     - macOS: `~/Library/Application Support/QSO Predictor/qso_predictor.ini`
+   - Add/edit under `[NETWORK]`:
      ```
      udp_ip = 239.0.0.2
      udp_port = 2237
