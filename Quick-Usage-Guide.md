@@ -17,8 +17,8 @@
 
 **This step is essential for v2.0 features:**
 
-1. Go to **Tools → Train Models**
-2. Click **"Bootstrap from Logs"**
+1. Go to **Tools → Bootstrap Behavior**
+2. Click **"Start Bootstrap"**
 3. Wait 10-30 seconds (analyzes last 14 days of ALL.TXT)
 4. You'll see: stations analyzed, persona distribution
 
@@ -214,7 +214,7 @@ For offline operation (contests, portable, or preference):
 - When predictions seem stale
 
 **How:**
-- Tools → Train Models → Bootstrap from Logs
+- Tools → Bootstrap Behavior
 - Takes 10-30 seconds
 - Updates all behavioral profiles
 
