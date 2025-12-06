@@ -1,6 +1,6 @@
 # Quick Usage Guide
 
-**Operational workflows for QSO Predictor v2.0**
+**Operational workflows for QSO Predictor v2.0.3**
 
 ## First-Time Setup
 
@@ -29,6 +29,8 @@
 
 **Re-run bootstrap** after major operating sessions to update profiles.
 
+---
+
 ## Basic Operating Workflow
 
 ### Step 1: Select a Target
@@ -36,7 +38,12 @@
 **Three ways to select:**
 - Click a row in QSO Predictor's decode table
 - Double-click a decode in WSJT-X/JTDX (updates automatically)
-- The selected station becomes the "target perspective"
+- When someone answers your CQ, they become the target automatically
+
+**To clear target:**
+- Press **Ctrl+R**
+- Click the **Clear Target** button in toolbar
+- Enable **Auto-clear on QSO** to clear automatically after logging
 
 ### Step 2: Read the Band Map
 
@@ -89,6 +96,72 @@ Use the strategy recommendation plus your own judgment:
 - CONNECTED status = immediate priority
 - Low pileup + good path = call now
 - Heavy pileup + weak signal = consider waiting
+
+### Step 6: After the QSO
+
+**With Auto-clear ON:**
+- Target clears automatically when JTDX/WSJT-X logs the QSO
+- Ready to select your next target immediately
+
+**With Auto-clear OFF:**
+- Target remains selected after logging
+- Use Ctrl+R or Clear Target button when ready to move on
+- Useful when you want to review the completed QSO
+
+---
+
+## Clear Target Feature (v2.0.3)
+
+### When to Clear Target
+
+- After completing a QSO (automatic with Auto-clear)
+- When you want to stop calling a station
+- To reset the display and look for new targets
+- When target goes QRT or stops responding
+
+### How to Clear Target
+
+| Method | When to Use |
+|--------|-------------|
+| **Auto-clear checkbox** | Best for contest/rapid operation |
+| **Ctrl+R shortcut** | Quick manual clear without mouse |
+| **Clear Target button** | Visual option in toolbar |
+
+### What Clearing Does
+
+- Resets target callsign and grid
+- Clears dashboard and band map highlights
+- Clears Local Intelligence tracking
+- Ready for next target selection
+
+---
+
+## Auto-Clear on QSO (v2.0.3)
+
+### How It Works
+
+1. Enable the **"Auto-clear on QSO"** checkbox in toolbar
+2. Work a station normally in JTDX/WSJT-X
+3. When the QSO is logged, QSO Predictor detects the UDP message
+4. If the logged callsign matches your target, target is cleared
+
+### When to Use Auto-Clear
+
+**Enable for:**
+- Contest operation (rapid QSO turnover)
+- DX hunting (work and move on)
+- General operating (keeps display fresh)
+
+**Disable for:**
+- Reviewing QSO details after logging
+- Troubleshooting (want to see what happened)
+- When you might call the same station again
+
+### Setting Persists
+
+Your Auto-clear preference is saved and restored between sessions.
+
+---
 
 ## Tactical Scenarios
 
@@ -169,6 +242,8 @@ Use the strategy recommendation plus your own judgment:
 - Check if you have any path advantage (CONNECTED or Path Open)
 - Time your calls for propagation peaks
 
+---
+
 ## Advanced Techniques
 
 ### Using Purist Mode
@@ -218,34 +293,31 @@ For offline operation (contests, portable, or preference):
 - Takes 10-30 seconds
 - Updates all behavioral profiles
 
+---
+
 ## Pro Tips
 
 1. **CONNECTED is gold.** If Path shows CONNECTED, drop everything and call—the target already decoded you.
-
 2. **Count numbers matter.** Frequencies showing "1", "2", or "3" are ideal. "6+" means saturation—avoid.
-
 3. **Solid vs dotted.** Solid score line = proven data. Trust it more than dotted (gap-based guessing).
-
 4. **Persona predicts behavior.** A Contest Op will almost always pick the loudest signal. Adjust strategy accordingly.
-
 5. **Click to read frequencies.** Click the band map to set the green line, then read the exact Hz from the Rec display.
-
 6. **Bootstrap regularly.** Fresh data means better predictions. Re-run after active periods.
-
 7. **Watch the pattern evolve.** Unknown stations start as "Observing..." but classification improves with each QSO you witness.
-
 8. **Use the Path column.** Sort by Path to find stations where you have confirmed propagation.
+9. **Enable Auto-clear.** For rapid operation, let QSO Predictor clear targets automatically after logging.
+10. **Ctrl+R is your friend.** Quick way to reset and start fresh without reaching for the mouse.
+
+---
 
 ## Keyboard Shortcuts
 
 | Key | Action |
 |-----|--------|
+| Ctrl+R | Clear target selection |
 | Ctrl+S | Open Settings |
-| Ctrl+R | Reset target selection |
 | F5 | Refresh display |
 
-## See Also
+---
 
-- [[Home]] — Overview and quick start
-- [[QSO-Predictor-How-and-Why-It-Works]] — Technical details
-- [[Help-and-Troubleshooting]] — Common problems
+**73 de WU2C**
