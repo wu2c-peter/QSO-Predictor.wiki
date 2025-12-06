@@ -1,6 +1,8 @@
 # Help and Troubleshooting
 
-**Common problems and solutions for QSO Predictor v2.0**
+**Common problems and solutions for QSO Predictor v2.0.3**
+
+---
 
 ## Installation Issues
 
@@ -20,8 +22,9 @@
 **Problem:** Double-clicking does nothing, or window briefly appears and closes.
 
 **Solutions:**
+
 1. **Run from command line** to see error messages:
-   ```cmd
+   ```
    cd "path\to\QSO Predictor"
    "QSO Predictor.exe"
    ```
@@ -37,6 +40,8 @@
 - Ensure Python 3.10 or higher: `python --version`
 - Install dependencies: `pip install -r requirements.txt`
 - On Windows, try: `py -3.10 main_v2.py`
+
+---
 
 ## Connection Problems
 
@@ -55,7 +60,7 @@
      - Windows: `%APPDATA%\QSO Predictor\qso_predictor.ini`
      - macOS: `~/Library/Application Support/QSO Predictor/qso_predictor.ini`
    - Add/edit under `[NETWORK]`:
-     ```
+     ```ini
      udp_ip = 239.0.0.2
      udp_port = 2237
      ```
@@ -120,9 +125,10 @@ Setup:
 **Checking for port conflicts:**
 
 Windows command prompt:
-```cmd
+```
 netstat -ano | findstr :2237
 ```
+
 If something is listed, that port is in use.
 
 ### "UDP Bound to 2237" But No Data
@@ -145,6 +151,39 @@ If something is listed, that port is in use.
 4. **Service down:** Occasionally PSK Reporter has outages—check their website
 
 **Note:** Local Intelligence features work without MQTT. Only target perspective requires internet.
+
+---
+
+## Auto-Clear Issues (v2.0.3)
+
+### Auto-Clear Not Working
+
+**Problem:** QSO logged but target doesn't clear
+
+**Check:**
+1. **Checkbox enabled?** Make sure "Auto-clear on QSO" is checked
+2. **Callsign match?** Logged callsign must match current target (case-insensitive)
+3. **UDP working?** JTDX must send QSO Logged message (Type 5)
+
+**JTDX Settings Required:**
+- Settings → Reporting → "Accept UDP Requests" must be ON
+- QSO must be logged by JTDX itself (Log QSO button or auto-log)
+
+**Test:** Log a QSO and watch console output. You should see:
+```
+[QSO Logged] CALLSIGN (GRID)
+[Auto-clear] Target cleared after logging CALLSIGN
+```
+
+### Auto-Clear Clears Wrong Target
+
+**Problem:** Target clears but you logged a different station
+
+This shouldn't happen—the code checks that logged callsign matches target. If it does happen:
+1. Check if JTDX is sending correct callsign in QSO Logged message
+2. Report as bug with console output
+
+---
 
 ## Local Intelligence Issues
 
@@ -174,7 +213,6 @@ If something is listed, that port is in use.
 **Problem:** Behavior panel always shows "Observing..." even after watching a station work many QSOs.
 
 **Possible causes:**
-
 1. **Station doesn't CQ:** We can only track stations that CQ—if they're only answering, no data
 2. **Too few observations:** Need 3+ QSOs to make a prediction
 3. **Session not tracked:** Try re-selecting the target to reset tracking
@@ -206,6 +244,19 @@ If something is listed, that port is in use.
 3. **Timeout:** Default 3 seconds—lookup stops and shows what was found
 
 **Workaround:** Run bootstrap—pre-loads many stations so individual lookups are faster.
+
+### ML Prediction Errors
+
+**Problem:** Console shows sklearn or prediction errors
+
+**Solution:** Delete the model files to use heuristic fallback:
+```
+del "%USERPROFILE%\.qso-predictor\models\*.pkl"
+```
+
+The heuristic predictor (persona-based Bayesian) works well for most users.
+
+---
 
 ## Display Issues
 
@@ -248,6 +299,17 @@ If something is listed, that port is in use.
 2. **Not uploading to PSK Reporter:** Check your WSJT-X/JTDX reporting settings
 3. **PSK Reporter lag:** Can take a minute for spots to appear
 
+### Window/Column Settings Not Saving (v2.0.3)
+
+**Problem:** Window size or column widths reset on restart
+
+**Check:**
+1. Config file is writable: `%APPDATA%\QSO Predictor\qso_predictor.ini`
+2. Close application normally (not force-kill)
+3. Settings are saved on clean exit
+
+---
+
 ## Performance Issues
 
 ### High CPU Usage
@@ -281,12 +343,14 @@ If something is listed, that port is in use.
 2. **Network timeout:** MQTT connection attempt can delay startup
 3. **Large history file:** behavior_history.json over 10MB—consider clearing
 
+---
+
 ## Data Issues
 
 ### Clearing History
 
 **To reset behavior history:**
-```cmd
+```
 del "%USERPROFILE%\.qso-predictor\behavior_history.json"
 ```
 
@@ -295,8 +359,9 @@ Then run bootstrap again to rebuild.
 ### Clearing All Settings
 
 **Full reset:**
-```cmd
+```
 rmdir /s /q "%USERPROFILE%\.qso-predictor"
+del "%APPDATA%\QSO Predictor\qso_predictor.ini"
 ```
 
 This removes all settings, history, and trained models. Fresh start.
@@ -315,6 +380,8 @@ JTDX:
 
 **Custom locations:** Not currently supported—files must be in standard locations.
 
+---
+
 ## Reporting Issues
 
 ### How to Report a Bug
@@ -331,7 +398,6 @@ JTDX:
 ### Useful Debug Information
 
 When reporting, include:
-
 ```
 QSO Predictor version: x.x.x
 OS: Windows 10/11
@@ -347,6 +413,8 @@ Feature requests welcome! Open a GitHub issue with:
 - Clear description of desired feature
 - Use case / why it would be helpful
 - Any relevant examples
+
+---
 
 ## FAQ
 
@@ -368,8 +436,15 @@ A: No. QSO Predictor only downloads PSK Reporter data. Your logs and behavior hi
 **Q: Why does bootstrap take 30 seconds?**
 A: It's parsing up to 500,000 decodes from your log files. This is a one-time operation (or occasional re-run).
 
-## See Also
+**Q: What does Auto-clear on QSO do?**
+A: When you log a QSO, if the logged callsign matches your current target, the target is automatically cleared so you're ready to select the next station.
 
-- [[Home]] — Overview and quick start
-- [[Quick-Usage-Guide]] — Operational workflows
-- [[QSO-Predictor-How-and-Why-It-Works]] — Technical details
+**Q: How do I clear the target manually?**
+A: Press Ctrl+R or click the Clear Target button in the toolbar.
+
+**Q: Why doesn't my target clear after logging?**
+A: Check that "Auto-clear on QSO" checkbox is enabled, and that the logged callsign matches your target.
+
+---
+
+**73 de WU2C**
