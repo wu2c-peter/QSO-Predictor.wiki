@@ -13,6 +13,8 @@ When you're calling a DX station, you face a fundamental information asymmetry: 
 
 QSO Predictor addresses this by building a picture of **the target's RF environment** and **predicting their behavior**.
 
+---
+
 ## Part 1: Target Perspective Engine
 
 ### Geographic Tiering
@@ -34,7 +36,7 @@ QSO Predictor filters spots by **geographic proximity to the target**:
 
 WSJT-X's decoder can reliably decode 2-3 overlapping signals via signal subtraction (per K1JT's research). The algorithm uses this:
 
-```
+```python
 density_score(count):
     if count <= 3: return 90 + (3 - count) * 3  # 93-99
     if count <= 5: return 70 - (count - 3) * 10  # 50-70
@@ -46,6 +48,7 @@ density_score(count):
 ### Frequency Recommendation Algorithm
 
 The score at each frequency combines:
+
 1. **Density score** from tier 1 data (if available)
 2. **Gap bonus** for clear areas
 3. **Edge penalty** for band edges
@@ -54,13 +57,17 @@ The score at each frequency combines:
 **Sticky behavior:** The recommendation only moves when:
 - Current spot's score drops significantly (congestion)
 - A substantially better option appears (>15 point improvement)
-- This prevents the green line from bouncing around.
+
+This prevents the green line from bouncing around.
+
+---
 
 ## Part 2: Local Intelligence System (v2.0)
 
 ### The Insight
 
 While target perspective tells you about the RF environment, it doesn't tell you **how the operator behaves**. Two stations in identical pileups might:
+
 - Station A: Always picks the loudest signal
 - Station B: Works methodically low-to-high
 - Station C: Picks randomly for "fairness"
@@ -71,6 +78,7 @@ Your strategy should differ for each. Local Intelligence learns these patterns.
 
 **ALL.TXT Logs:**
 Your WSJT-X/JTDX automatically logs every decode. This is a goldmine:
+
 - Every CQ call from every station
 - Every answer they sent
 - Signal reports for all callers
@@ -88,7 +96,8 @@ Your WSJT-X/JTDX automatically logs every decode. This is a goldmine:
 **Picking Behavior:**
 
 For each observed QSO, we calculate:
-```
+
+```python
 was_loudest = (answered_snr >= max_pileup_snr - 1dB)
 ```
 
@@ -98,7 +107,8 @@ After multiple observations:
 - **Random/Fair:** <30% loudest picks
 
 **Confidence** scales with observation count:
-```
+
+```python
 confidence = base_confidence * min(1.0, observations / 10)
 ```
 
@@ -184,6 +194,8 @@ This allows tracking:
 - Session duration
 - Cross-session behavior consistency
 
+---
+
 ## Part 3: Path Status
 
 ### How Path Detection Works
@@ -210,6 +222,8 @@ Your logging program reports your TX to PSK Reporter. We query:
 - Try different frequency
 - Move on to other targets
 
+---
+
 ## Part 4: MQTT Data Engine
 
 ### Why MQTT Instead of HTTP
@@ -222,7 +236,7 @@ PSK Reporter's HTTP API has rate limits and polling delays. MQTT provides:
 
 ### Connection Architecture
 
-```python
+```
 Subscribe to: pskr/filter/v2/{band}/{mode}/#
 
 Message format: JSON with:
@@ -241,42 +255,78 @@ If MQTT disconnects:
 - Local Intelligence continues working (doesn't need MQTT)
 - UI shows connection status
 
-## Part 5: Architecture Overview
+---
+
+## Part 5: QSO Logged Detection (v2.0.3)
+
+### How It Works
+
+When JTDX/WSJT-X logs a QSO, it sends a UDP message (Type 5) containing:
+- Logged callsign
+- Grid square
+- Timestamp
+- Mode and reports
+
+QSO Predictor listens for this message and can automatically clear the target.
+
+### Technical Details
+
+The QSO Logged message format varies between WSJT-X and JTDX versions. QSO Predictor uses a smart parser that:
+- Tries multiple QDateTime format sizes (12-17 bytes)
+- Validates extracted callsign looks legitimate
+- Handles both WSJT-X and JTDX implementations
+
+### Auto-Clear Logic
+
+```python
+on_qso_logged(logged_call):
+    if auto_clear_enabled:
+        if logged_call == current_target:
+            clear_target()
+```
+
+This ensures you only clear when you've actually logged the station you were targeting.
+
+---
+
+## Part 6: Architecture Overview
 
 ```
-┌─────────────────────────────────────────────────────────────┐
-│                     QSO Predictor v2.0                      │
-├─────────────────────────────────────────────────────────────┤
-│  ┌─────────────┐  ┌─────────────┐  ┌─────────────────────┐ │
-│  │  MQTT       │  │  UDP        │  │  Log Parser         │ │
-│  │  (PSK Rptr) │  │  (WSJT-X)   │  │  (ALL.TXT)          │ │
-│  └──────┬──────┘  └──────┬──────┘  └──────────┬──────────┘ │
-│         │                │                     │            │
-│         ▼                ▼                     ▼            │
-│  ┌─────────────────────────────────────────────────────────┐│
-│  │              Session Tracker                            ││
-│  │  - Pileup tracking                                      ││
-│  │  - Live behavior analysis                               ││
-│  │  - Pattern detection                                    ││
-│  └──────────────────────┬──────────────────────────────────┘│
-│                         │                                   │
-│  ┌──────────────────────┴──────────────────────────────────┐│
-│  │              Behavior Predictor                         ││
-│  │  - Historical records                                   ││
-│  │  - Persona matching                                     ││
-│  │  - Prefix aggregation                                   ││
-│  │  - Bayesian inference                                   ││
-│  └──────────────────────┬──────────────────────────────────┘│
-│                         │                                   │
-│  ┌──────────────────────┴──────────────────────────────────┐│
-│  │              Insights Panel                             ││
-│  │  - Pileup status                                        ││
-│  │  - Behavior display                                     ││
-│  │  - Success prediction                                   ││
-│  │  - Strategy recommendation                              ││
-│  └─────────────────────────────────────────────────────────┘│
-└─────────────────────────────────────────────────────────────┘
+┌─────────────────────────────────────────────────────────────────┐
+│                     QSO Predictor v2.0.3                        │
+├─────────────────────────────────────────────────────────────────┤
+│  ┌─────────────┐  ┌─────────────┐  ┌─────────────────────────┐ │
+│  │  MQTT       │  │  UDP        │  │  Log Parser             │ │
+│  │  (PSK Rptr) │  │  (WSJT-X)   │  │  (ALL.TXT)              │ │
+│  └──────┬──────┘  └──────┬──────┘  └──────────┬──────────────┘ │
+│         │                │                     │                │
+│         ▼                ▼                     ▼                │
+│  ┌─────────────────────────────────────────────────────────────┐│
+│  │              Session Tracker                                ││
+│  │  - Pileup tracking                                          ││
+│  │  - Live behavior analysis                                   ││
+│  │  - Pattern detection                                        ││
+│  └──────────────────────┬──────────────────────────────────────┘│
+│                         │                                       │
+│  ┌──────────────────────┴──────────────────────────────────────┐│
+│  │              Behavior Predictor                             ││
+│  │  - Historical records                                       ││
+│  │  - Persona matching                                         ││
+│  │  - Prefix aggregation                                       ││
+│  │  - Bayesian inference                                       ││
+│  └──────────────────────┬──────────────────────────────────────┘│
+│                         │                                       │
+│  ┌──────────────────────┴──────────────────────────────────────┐│
+│  │              Insights Panel                                 ││
+│  │  - Pileup status                                            ││
+│  │  - Behavior display                                         ││
+│  │  - Success prediction                                       ││
+│  │  - Strategy recommendation                                  ││
+│  └─────────────────────────────────────────────────────────────┘│
+└─────────────────────────────────────────────────────────────────┘
 ```
+
+---
 
 ## Performance Considerations
 
@@ -294,20 +344,18 @@ If MQTT disconnects:
 
 ### Memory Usage
 
-**Behavior history:** ~1KB per station
-**Session cache:** ~100 bytes per active station
-**Perspective data:** ~50KB per target (rolling window)
+- **Behavior history:** ~1KB per station
+- **Session cache:** ~100 bytes per active station
+- **Perspective data:** ~50KB per target (rolling window)
 
 Total: ~50-100MB typical operation
 
 ### Real-Time Updates
 
-**Target change latency:** <100ms to show loading state
-**Lookup latency:** 1-3 seconds for log search
-**Prediction update:** <50ms after new observation
+- **Target change latency:** <100ms to show loading state
+- **Lookup latency:** 1-3 seconds for log search
+- **Prediction update:** <50ms after new observation
 
-## See Also
+---
 
-- [[Home]] — Overview and quick start
-- [[Quick-Usage-Guide]] — Operational workflows
-- [[Help-and-Troubleshooting]] — Common problems
+**73 de WU2C**
