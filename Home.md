@@ -2,118 +2,137 @@
 
 **Real-Time Tactical Assistant for FT8 & FT4**
 
-*Version 2.0 — The Local Intelligence Update*
-
-## The Core Idea
+## The Problem
 
 You're calling a DX station. No response. Is the band dead? Is your signal too weak? Or are you buried under a pileup you can't even hear?
 
-**QSO Predictor shows you the "view from the other end."**
+Today's tools show you the band from **your** perspective — who you're decoding, who's spotting you. They don't show you what's happening at the **DX station's** end.
 
-While other tools show the band from *your* perspective, QSO Predictor shows what's happening at the *DX station's* location—what signals are arriving there, how crowded each frequency is, and now in v2.0, how that operator typically picks who to answer.
+## The Solution
 
-## What's New in Version 2.0
+QSO Predictor shows you the "view from the other end." Using PSK Reporter data, it builds a picture of band conditions at the target's location — what signals are arriving there, how crowded each frequency is, and whether your signal path is open.
 
-### Local Intelligence
+The result: fewer wasted calls, smarter frequency choices, better target selection.
 
-The headline feature: a system that learns from your operating history to predict DX station behavior.
+## What's New in v2.0.3
 
-**Persona-Based Prediction:** The system classifies operators into behavioral profiles:
+- **Clear Target** — Button and Ctrl+R shortcut to reset target selection
+- **Auto-clear on QSO** — Automatically clears target after logging that station
+- **UI Persistence** — Window size, position, and column widths saved between sessions
 
-| Persona | Behavior | Your Strategy |
-|---------|----------|---------------|
-| **Contest Op** | Picks loudest, high rate | Maximize signal strength |
-| **Auto-Seq Runner** | Methodical, steady pace | Be patient, stay in queue |
-| **Casual Op** | Relaxed, random picking | Persistence over power |
-| **DX Hunter** | Chases rare calls, low completion | Your prefix may matter |
-| **Big Gun** | High rate despite pileups | Signal strength critical |
+## Quick Start (Windows)
 
-**Activity Tracking:**
-- QSO rate (contacts per minute)
-- Completion rate (% ending with 73)
-- Session patterns
-- Picking behavior (loudest vs. methodical vs. random)
-
-### Purist Mode
-
-Some operators prefer not to rely on internet services during operation—whether for contest ethics, personal preference, or portable operating. 
-
-**Version 2.0 enables fully offline operation:**
-- Analyzes your ALL.TXT history locally
-- Predicts behavior without PSK Reporter
-- No internet required for Local Intelligence features
-
-### Insights Panel
-
-New right-side panel showing real-time tactical intelligence:
-- **Pileup Status:** Caller count, your rank
-- **Target Behavior:** Pattern, confidence, persona
-- **Success Prediction:** Probability with key factors
-- **Strategy:** CALL NOW / WAIT / TRY LATER
-
-## Quick Start
-
-1. Download from [Releases](https://github.com/wu2c-peter/qso-predictor/releases)
-2. Run `QSO Predictor.exe`
-3. Configure WSJT-X/JTDX: UDP Server = `127.0.0.1`, Port = `2237`
-4. **Initialize Local Intelligence:** Tools → Bootstrap Behavior
-5. Start operating—select targets to see predictions
+1. Download the latest `.zip` from [Releases](https://github.com/wu2c-peter/qso-predictor/releases)
+2. Extract and run `QSO Predictor.exe`
+3. **First run:** Windows SmartScreen may warn about an unrecognized app. Click "More info" → "Run anyway"
+4. Configure WSJT-X/JTDX: Settings → Reporting → UDP Server = `127.0.0.1`, Port = `2237`
+5. Start decoding — select a target station to see their perspective
 
 ## Understanding the Display
 
-### Band Map (Three Sections)
+The band map has three sections:
 
-**Top - Target Perspective:**
-What the target station (and nearby stations) are hearing.
-- Cyan = Target's direct decodes (best intel)
-- Bright Blue = Same grid square
-- Medium Blue = Same field
-- Dark Blue = Global (background)
+### Top Section: Target Perspective
 
-**Middle - Score Graph:**
-Algorithm's frequency scoring (green = best, red = avoid).
-- Solid line = proven data available
-- Dotted line = gap-based estimate
+What the target station (and nearby stations) are hearing. Color-coded by geographic proximity:
 
-**Bottom - Your Local Decodes:**
-What your radio is receiving (green/yellow/red by SNR).
+| Color | Source | Meaning |
+|-------|--------|---------|
+| **Cyan** | Target Station | Signals the target is actually decoding |
+| **Bright Blue** | Same Grid | Stations in same 4-char grid hear these |
+| **Medium Blue** | Same Field | Stations in same 2-char field hear these |
+| **Dark Blue** | Global | Background activity (less relevant) |
 
-### Overlay Lines
+Cyan bars show **count numbers** indicating how many signals are stacked at each frequency:
+
+| Count | Bar Color | Label | What It Means |
+|-------|-----------|-------|---------------|
+| **1-3** | Bright Cyan | Cyan | **Ideal** — proven frequency, not saturated |
+| **4-5** | Cyan-Blue | Yellow | Warning — getting crowded |
+| **6+** | Dim Blue | Orange | Crowded — decoder performance degrades |
+
+### Middle Section: Score Graph
+
+A visual representation of the recommendation algorithm's scoring across all frequencies.
+
+| Score | Color | Meaning |
+|-------|-------|---------|
+| 85-100 | Green | Excellent — proven with 1-3 signals |
+| 60-84 | Cyan | Good — proven or clear gap |
+| 40-59 | Yellow | Moderate — unproven or light congestion |
+| 20-39 | Orange | Poor — crowded area |
+| 0-19 | Red | Avoid — blocked or edge |
+
+**Line style matters:**
+- **Solid line** = Algorithm has tier1 (proven) data
+- **Dotted line** = Gap-based scoring only (no perspective data)
+
+### Bottom Section: Your Local Decodes
+
+What your radio is receiving, color-coded by signal strength:
+
+| Color | SNR | Meaning |
+|-------|-----|---------|
+| Green | > 0 dB | Strong |
+| Yellow | -10 to 0 dB | Medium |
+| Red | < -10 dB | Weak |
+
+## The Overlay Lines
 
 | Line | Color | Meaning |
 |------|-------|---------|
-| Target | Magenta | Target's TX frequency |
-| TX | Yellow (dotted) | Your TX frequency |
+| Target | Magenta | Target station's TX frequency |
+| TX | Yellow (dotted) | Your current TX frequency |
 | Rec | Green | Recommended TX frequency |
 
-### Path Column
+## Click-to-Set Frequency
 
-| Status | Meaning |
-|--------|---------|
-| **CONNECTED** | Target decoded you—call now! |
-| **Path Open** | Nearby stations heard you |
-| **No Path** | Reporters exist, haven't heard you |
-| **No Nearby Reporters** | No data from that region |
+Click anywhere on the band map to manually set the recommended frequency. The green line jumps to your click position and dwells for 3 seconds (countdown shown), then resumes auto-calculation.
 
-## How It Complements Other Tools
+Use this to read off a specific frequency from the Rec display for manual entry into JTDX.
 
-| Tool | Shows | QSO Predictor Adds |
-|------|-------|-------------------|
-| **PSK Reporter** | Who heard you | What the *target* hears |
-| **RBN** | Your signal getting out | Path to *specific* stations |
-| **GridTracker** | Maps and alerts | Target perspective + behavior prediction |
-| **WSJT-X/JTDX** | Decodes | Tactical intelligence for *when* and *where* to call |
+## The Path Column
 
-## See Also
+The decode table's **Path** column shows whether your signal reaches each station's area:
 
-- [[Quick-Usage-Guide]] — Operational workflows and scenarios
-- [[QSO-Predictor-How-and-Why-It-Works]] — Technical details and algorithms
-- [[Help-and-Troubleshooting]] — Common problems and solutions
+| Status | Color | Meaning |
+|--------|-------|---------|
+| **CONNECTED** | Cyan | Target has decoded YOUR signal — call them! |
+| **Path Open** | Green | Stations near target heard you — path confirmed |
+| **No Path** | Orange | Reporters exist but haven't heard you |
+| **No Nearby Reporters** | Gray | No data from that region |
 
-## Links
+## Basic Workflow
 
-- [GitHub Repository](https://github.com/wu2c-peter/qso-predictor)
-- [Download Latest Release](https://github.com/wu2c-peter/qso-predictor/releases)
-- [Report Issues](https://github.com/wu2c-peter/qso-predictor/issues)
+1. **Start QSO Predictor** and let it connect to WSJT-X/JTDX
+2. **Wait for decodes** to populate the table
+3. **Select a target** — click a row or double-click in WSJT-X/JTDX
+4. **Read the band map:**
+   - Look for cyan bars with counts of **1-3** (ideal frequencies)
+   - Check the score graph for green peaks
+   - Avoid areas with counts of **6+** (crowded)
+5. **Check the Path column** — CONNECTED or Path Open means you have a chance
+6. **Set your TX frequency** to a high-scoring spot
+7. **After logging** — Target clears automatically (if Auto-clear enabled) or press Ctrl+R
+
+## Pro Tips
+
+1. **Watch the count numbers.** Cyan bars showing "1", "2", or "3" are your best bets.
+2. **Use the score graph.** Green peaks = algorithm's top recommendations.
+3. **Solid vs dotted matters.** Trust solid-line scores more than dotted (gap-based guessing).
+4. **Click to explore.** Click the band map to read off specific frequencies.
+5. **CONNECTED is gold.** If Path shows CONNECTED, the target already heard you — call!
+6. **Proven > Empty.** A frequency where the target IS decoding (1-3 signals) beats an empty gap.
+7. **Use Auto-clear.** Enable it to automatically move on after logging a QSO.
+
+## Keyboard Shortcuts
+
+| Key | Action |
+|-----|--------|
+| Ctrl+R | Clear target selection |
+| Ctrl+S | Open Settings |
+| F5 | Refresh display |
+
+---
 
 **73 de WU2C**
