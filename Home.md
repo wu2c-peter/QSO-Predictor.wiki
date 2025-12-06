@@ -56,7 +56,7 @@ New right-side panel showing real-time tactical intelligence:
 1. Download from [Releases](https://github.com/wu2c-peter/qso-predictor/releases)
 2. Run `QSO Predictor.exe`
 3. Configure WSJT-X/JTDX: UDP Server = `127.0.0.1`, Port = `2237`
-4. **Initialize Local Intelligence:** Tools → Train Models → Bootstrap from Logs
+4. **Initialize Local Intelligence:** Tools → Bootstrap Behavior
 5. Start operating—select targets to see predictions
 
 ## Understanding the Display
