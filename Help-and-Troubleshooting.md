@@ -67,10 +67,63 @@
 
 4. **Port conflict:**
    - Another application using port 2237?
-   - Try different port (change in both WSJT-X and QSO Predictor settings)
+   - See "Running with GridTracker / Other Apps" below
 
 5. **WSJT-X/JTDX actually running:**
    - Is it decoding? Check its own display first
+
+### Running with GridTracker / Other Apps
+
+**Problem:** QSO Predictor and GridTracker (or JTAlert, N3FJP, etc.) both need UDP data from JTDX/WSJT-X.
+
+**Key principle:** Each UDP port can only have one listener (unless using multicast).
+
+**Option 1: JTDX/WSJT-X Secondary UDP (Simplest)**
+
+```
+JTDX ──► 2237 ──► GridTracker
+    └──► 2238 ──► QSO Predictor
+```
+
+Setup:
+1. GridTracker stays on default port 2237
+2. In JTDX: Settings → Reporting → Secondary UDP Server → `127.0.0.1` port `2238`
+3. In QSO Predictor: Edit → Settings → Network → Port `2238`
+
+**Option 2: Daisy-chain Forwarding**
+
+```
+JTDX ──► 2237 ──► QSO Predictor ──► forwards to 2238 ──► GridTracker
+```
+
+Setup:
+1. QSO Predictor listens on 2237 (gets data first)
+2. In QSO Predictor: Settings → Network → Forward to ports: `2238`
+3. Configure GridTracker to listen on 2238
+
+**Option 3: Multicast (Advanced)**
+
+```
+JTDX ──► 239.0.0.2:2237 ──┬──► GridTracker
+                         └──► QSO Predictor
+```
+
+All apps listen on the same multicast group address. Each receives a copy.
+
+Setup:
+1. In JTDX: Settings → Reporting → UDP Server → `239.0.0.2` port `2237`
+2. In QSO Predictor: Settings → Network → Select "Multicast (JTAlert/N3FJP)" preset
+3. Configure GridTracker for multicast (consult its documentation)
+
+**Multicast caveats:** Can be finicky with firewalls, VPNs, or multiple network adapters. If it doesn't work, use Option 1 or 2.
+
+**Checking for port conflicts:**
+
+Windows command prompt:
+```cmd
+netstat -ano | findstr :2237
+```
+If something is listed, that port is in use.
 
 ### "UDP Bound to 2237" But No Data
 
