@@ -2,6 +2,26 @@
 
 **Real-Time Tactical Assistant for FT8 & FT4**
 
+*Version 2.0.6*
+
+---
+
+## What's New in v2.0.6
+
+### Performance
+- **Fixed:** Severe CPU usage on macOS (reduced from 38% to 6% at idle)
+
+### UI Improvements
+- **New:** Sync to WSJT-X/JTDX button — syncs target when selections diverge
+- **New:** Window layout persistence — splitter positions and panel sizes now remembered
+- **New:** Keyboard shortcut Ctrl+Y for quick sync
+
+### Bug Fixes
+- **Fixed:** "Check for Updates" now works in packaged builds
+- **Fixed:** macOS version display showing "0.0.0"
+
+---
+
 ## The Problem
 
 You're calling a DX station. No response. Is the band dead? Is your signal too weak? Or are you buried under a pileup you can't even hear?
@@ -14,17 +34,19 @@ QSO Predictor shows you the "view from the other end." Using PSK Reporter data, 
 
 The result: fewer wasted calls, smarter frequency choices, better target selection.
 
-## What's New in v2.0.3
+## Quick Start
 
-- **Clear Target** — Button and Ctrl+R shortcut to reset target selection
-- **Auto-clear on QSO** — Automatically clears target after logging that station
-- **UI Persistence** — Window size, position, and column widths saved between sessions
-
-## Quick Start (Windows)
-
+### Windows
 1. Download the latest `.zip` from [Releases](https://github.com/wu2c-peter/qso-predictor/releases)
 2. Extract and run `QSO Predictor.exe`
-3. **First run:** Windows SmartScreen may warn about an unrecognized app. Click "More info" → "Run anyway"
+3. **First run:** Windows SmartScreen may warn — click "More info" → "Run anyway"
+
+### macOS
+1. Download the latest `.dmg` from [Releases](https://github.com/wu2c-peter/qso-predictor/releases)
+2. Open the DMG and drag QSO Predictor to Applications
+3. The app is signed and notarized — should open without Gatekeeper warnings
+
+### Both Platforms
 4. Configure WSJT-X/JTDX: Settings → Reporting → UDP Server = `127.0.0.1`, Port = `2237`
 5. Start decoding — select a target station to see their perspective
 
@@ -102,6 +124,16 @@ The decode table's **Path** column shows whether your signal reaches each statio
 | **No Path** | Orange | Reporters exist but haven't heard you |
 | **No Nearby Reporters** | Gray | No data from that region |
 
+## Keyboard Shortcuts
+
+| Shortcut | Action |
+|----------|--------|
+| **Ctrl+R** | Clear target selection |
+| **Ctrl+Y** | Sync target to WSJT-X/JTDX |
+| **Ctrl+S** | Open Settings |
+| **F1** | Open Documentation |
+| **F5** | Force refresh spots |
+
 ## Basic Workflow
 
 1. **Start QSO Predictor** and let it connect to WSJT-X/JTDX
@@ -113,7 +145,6 @@ The decode table's **Path** column shows whether your signal reaches each statio
    - Avoid areas with counts of **6+** (crowded)
 5. **Check the Path column** — CONNECTED or Path Open means you have a chance
 6. **Set your TX frequency** to a high-scoring spot
-7. **After logging** — Target clears automatically (if Auto-clear enabled) or press Ctrl+R
 
 ## Pro Tips
 
@@ -123,16 +154,16 @@ The decode table's **Path** column shows whether your signal reaches each statio
 4. **Click to explore.** Click the band map to read off specific frequencies.
 5. **CONNECTED is gold.** If Path shows CONNECTED, the target already heard you — call!
 6. **Proven > Empty.** A frequency where the target IS decoding (1-3 signals) beats an empty gap.
-7. **Use Auto-clear.** Enable it to automatically move on after logging a QSO.
+7. **Use Sync button.** If you clicked in QSO Predictor but want to return to JTDX's selection, click ⟳ or press Ctrl+Y.
 
-## Keyboard Shortcuts
+## See Also
 
-| Key | Action |
-|-----|--------|
-| Ctrl+R | Clear target selection |
-| Ctrl+S | Open Settings |
-| F5 | Refresh display |
+- [Quick-Usage-Guide](Quick-Usage-Guide) — Operational workflows
+- [QSO-Predictor-How-and-Why-It-Works](QSO-Predictor-How-and-Why-It-Works) — Technical details
+- [Help-and-Troubleshooting](Help-and-Troubleshooting) — Common problems and solutions
 
----
+## Links
 
-**73 de WU2C**
+- [GitHub Repository](https://github.com/wu2c-peter/qso-predictor)
+- [Download Latest Release](https://github.com/wu2c-peter/qso-predictor/releases)
+- [Discussions](https://github.com/wu2c-peter/qso-predictor/discussions)
