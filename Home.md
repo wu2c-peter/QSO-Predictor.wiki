@@ -76,6 +76,10 @@ Once QSO Predictor is running:
 
 ## Understanding the Display
 
+![QSO Predictor main window showing decode table, band map with target perspective, score graph, and insights panel with IONIS propagation prediction](images/QSOP-full-window-overview.png)
+
+QSO Predictor's main window brings together five things on one screen: the decode table with path status per station, the target view (band map) showing what the target station hears, the scoring curve, the insights panel with behavior and strategy, and the IONIS propagation prediction. The sections below walk through each one.
+
 The band map has three sections:
 
 ### Top Section: Target Perspective
