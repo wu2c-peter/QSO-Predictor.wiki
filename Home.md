@@ -2,23 +2,9 @@
 
 **Real-Time Tactical Assistant for FT8 & FT4**
 
-*Version 2.0.6*
+*Current release: v2.5.3. For per-release changes, see [RELEASE_NOTES](https://github.com/wu2c-peter/qso-predictor/blob/main/RELEASE_NOTES.md) in the main repository.*
 
----
-
-## What's New in v2.0.6
-
-### Performance
-- **Fixed:** Severe CPU usage on macOS (reduced from 38% to 6% at idle)
-
-### UI Improvements
-- **New:** Sync to WSJT-X/JTDX button — syncs target when selections diverge
-- **New:** Window layout persistence — splitter positions and panel sizes now remembered
-- **New:** Keyboard shortcut Ctrl+Y for quick sync
-
-### Bug Fixes
-- **Fixed:** "Check for Updates" now works in packaged builds
-- **Fixed:** macOS version display showing "0.0.0"
+> This wiki covers how QSO Predictor works and how to use it. It is maintained at a feature level rather than per patch release — if you're looking for bug-fix details for a specific version, check RELEASE_NOTES.
 
 ---
 
@@ -36,19 +22,57 @@ The result: fewer wasted calls, smarter frequency choices, better target selecti
 
 ## Quick Start
 
-### Windows
+QSO Predictor can be run from a pre-built binary (Windows and macOS) or from Python source (all platforms, including Linux). Source is also the fallback when Windows Smart App Control blocks the .exe.
+
+### Windows — pre-built binary
+
 1. Download the latest `.zip` from [Releases](https://github.com/wu2c-peter/qso-predictor/releases)
 2. Extract and run `QSO Predictor.exe`
 3. **First run:** Windows SmartScreen may warn — click "More info" → "Run anyway"
+4. **Windows 11 with Smart App Control enabled:** SAC will block QSO Predictor with no "Run anyway" option. Either run from source (below) or see [Help-and-Troubleshooting](Help-and-Troubleshooting#smart-app-control-sac-blocks-qso-predictor) for the disable-SAC path.
 
-### macOS
+### macOS — pre-built binary
+
 1. Download the latest `.dmg` from [Releases](https://github.com/wu2c-peter/qso-predictor/releases)
 2. Open the DMG and drag QSO Predictor to Applications
 3. The app is signed and notarized — should open without Gatekeeper warnings
 
-### Both Platforms
-4. Configure WSJT-X/JTDX: Settings → Reporting → UDP Server = `127.0.0.1`, Port = `2237`
-5. Start decoding — select a target station to see their perspective
+### All platforms — run from source
+
+Source is the only path on Linux, and the most reliable path anywhere when binary distribution hits platform security gates.
+
+**Prerequisites:** Python 3.10 or higher, git.
+
+```bash
+git clone https://github.com/wu2c-peter/qso-predictor.git
+cd qso-predictor
+pip install -r requirements.txt
+python main_v2.py
+```
+
+Notes:
+- On Windows, if `python` points to the wrong version, use `py -3.10 main_v2.py`.
+- On macOS and Linux, you may need `python3` instead of `python`, and `pip3` instead of `pip`.
+- **Virtual environments:** strongly recommended on macOS/Linux (where system Python is tangled up with the OS), optional on Windows (where Python installs are cleanly per-user). To use one:
+   ```bash
+   python -m venv venv
+   # Activate: macOS/Linux
+   source venv/bin/activate
+   # Activate: Windows
+   venv\Scripts\activate
+   # Then:
+   pip install -r requirements.txt
+   python main_v2.py
+   ```
+- Running from source bypasses Windows SmartScreen and Smart App Control entirely, because the trusted Python interpreter is doing the executing, not an unsigned QSOP binary.
+
+### Configure WSJT-X / JTDX (all install methods)
+
+Once QSO Predictor is running:
+
+1. In WSJT-X or JTDX: **Settings → Reporting → UDP Server** = `127.0.0.1`, **Port** = `2237`
+2. Ensure "Accept UDP Requests" is checked
+3. Start decoding — select a target station in QSO Predictor's decode table to see their perspective
 
 ## Understanding the Display
 

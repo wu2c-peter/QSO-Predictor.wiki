@@ -2,6 +2,8 @@
 
 **Technical deep-dive into QSO Predictor's algorithms and architecture**
 
+*Content current as of v2.5.3 (April 2026). For per-release changes, see [RELEASE_NOTES](https://github.com/wu2c-peter/qso-predictor/blob/main/RELEASE_NOTES.md).*
+
 ## The Core Problem
 
 When you're calling a DX station, you face a fundamental information asymmetry: you know what you're hearing, but you don't know what the DX station is experiencing. They might be:
@@ -62,7 +64,7 @@ This prevents the green line from bouncing around.
 
 ---
 
-## Part 2: Local Intelligence System (v2.0)
+## Part 2: Local Intelligence System
 
 ### The Insight
 
@@ -257,7 +259,155 @@ If MQTT disconnects:
 
 ---
 
-## Part 5: QSO Logged Detection (v2.0.3)
+## Part 5: Propagation Prediction (IONIS)
+
+### Why Add a Propagation Model?
+
+PSK Reporter tells you what signals *are* reaching the target's region right now. That's empirical and immediate — but it has two gaps:
+
+1. **No data gap:** if no reporters near the target are currently active on your band, PSK Reporter tells you nothing. The path might be wide open or bone dead.
+2. **Forward-looking gap:** PSK Reporter is retrospective. It can't tell you whether conditions are improving or degrading over the next 30 minutes.
+
+IONIS is a compact propagation model bundled with QSO Predictor that fills these gaps with a physics-based prediction.
+
+### Prediction Tiers
+
+Rather than a confidence percentage (which invites false precision), IONIS outputs a discrete tier:
+
+| Tier | Meaning |
+|------|---------|
+| **STRONG** | Path is wide open; propagation is not the limiter |
+| **OPEN** | Usable path; moderate conditions |
+| **MARGINAL** | Weak path; requires good operating and some luck |
+| **CLOSED** | Model predicts the path is not viable |
+
+These tiers are meant as a directional input to your decision-making, not a guarantee.
+
+### Implementation
+
+IONIS is a small neural-network-derived inference engine packaged in the `ionis/` subdirectory. Key characteristics:
+
+- **Pure numpy inference.** No PyTorch dependency — weights run through a numpy-native forward pass, keeping the QSOP distribution lean.
+- **805KB weights** bundled with the application; no network fetch required at prediction time.
+- **Three-module structure:**
+  - `engine.py` — the inference loop
+  - `features.py` — feature extraction from time, geography, and solar conditions
+  - `physics_override.py` — rule-based overrides for cases where the model's output would contradict basic physics (e.g., band clearly dead for geometric reasons)
+
+### Vs-Reality Comparison
+
+IONIS predictions are compared live against PSK Reporter spots from your own geographic field (e.g. a North American operator uses spots from the FN field to assess whether the model's prediction aligns with observation).
+
+When the model says OPEN but no one in your field is decoding the target, that's a signal to trust reality over the model. When the model says CLOSED but spots are flowing, reality wins there too.
+
+This comparison is the honest version of propagation prediction: use the model as one input, defer to empirical data when they disagree.
+
+### Data Sources for Inputs
+
+IONIS derives its input features from:
+- **Current UTC time** and computed solar position
+- **NOAA solar API** for current flux, Kp, and related indices
+- **Target grid** from UDP Status messages (WSJT-X/JTDX) or PSK Reporter MQTT spots
+- **Your grid and band** from QSOP configuration
+
+The widget shows "Awaiting target grid…" when no source has provided a grid yet, and hides entirely on target clear.
+
+---
+
+## Part 6: Scoring Engine
+
+### What the Engine Does
+
+The scoring engine evaluates every 60 Hz bucket across the FT8/FT4 passband (nominally 300–2700 Hz) and produces a score 0–100 for each. The score drives the visible score graph and determines the green recommendation line.
+
+### Core Insight: Silence Is Evidence
+
+In FT8, each receiver decodes the full passband simultaneously. A PSK Reporter uploader that is currently submitting spots on any frequency is, by definition, actively monitoring the whole band.
+
+This means: **if an active uploader is silent about a given 60 Hz bucket, that silence is evidence of absence of signal**, not missing data. One reporter's silence is one sample. Multiple reporters' silence is consensus that the slot is clear.
+
+This reframing — reporter count as spatial stability of the observation — is the foundation of how the engine evaluates quiet slots.
+
+### Scoring Inputs
+
+For each 60 Hz bucket, the engine considers:
+
+1. **Proven Tier 1 activity** — signals actually decoded by the target (cyan on the band map)
+2. **Regional Tier 2/3 activity** — signals decoded by stations geographically near the target
+3. **Reporter count** — how many distinct PSK Reporter uploaders are currently active in the target's region
+4. **Band edge distance** — how close to 300 Hz or 2700 Hz (edge penalty)
+5. **Local busy state** — whether your own radio is currently hearing strong signal at this frequency
+6. **Target TX frequency** — penalty for collision with the target's own transmit slot
+
+### Continuous Confidence Curve
+
+Quiet slots are scored with a continuous confidence curve rather than a hard gate:
+
+```
+score = 50 + min(1.0, reporters / 6) × 32
+```
+
+This produces a range of 50–82 for quiet slots, scaled by how many reporters are attesting to the silence. Six or more reporters saturates the curve at 82.
+
+The previous design used a hard reporter-count threshold; this version is smoother and better represents the underlying confidence.
+
+### Suspicious Gap Dampening
+
+When a quiet slot is flanked on both sides by heavy Tier 1 activity, the engine dampens its score (up to 30%). Reasoning: if multiple signals are present just below and just above a frequency, and the target is decoding them, then the silence *in* that slot is much more likely to be local QRM at the reporter's end (or the reporter's radio bandwidth clipping) rather than a genuinely clear frequency at the target.
+
+This mostly catches cases where band-map reporters have anti-pileup filtering or narrow-band receivers that punch holes in their apparent coverage.
+
+### Proven-Activity Override
+
+Tier 1 proven scores override the `local_busy` gate. Rationale: FT8 transmit and receive alternate in 15-second cycles. A signal that's loud at your location during the *receive* cycle does not block *your* transmit at the same frequency during the *transmit* cycle. If the target has a history of decoding a given frequency (Tier 1 evidence), that's stronger signal than your local receiver noise.
+
+### Score Reasoning Tooltips
+
+Each 60 Hz bucket carries a compact `score_reason` enum (stored as int8 for memory efficiency) plus a context dict capturing the specific factors that drove the score. Hovering over the score section reveals why each slot scored the way it did — essential for understanding why the green line is where it is, and for debugging surprising recommendations.
+
+### Perspective Query Window
+
+The engine queries a 180-second window of perspective spots (extended from an earlier 60-second window). This bridges the gaps between PSK Reporter's batched upload intervals — without it, cyan bars could visually vanish between batches even though the underlying reality hadn't changed.
+
+The band map's visual decay is matched to this window for consistency.
+
+---
+
+## Part 7: Outcome Recording
+
+### Why Record Outcomes?
+
+QSOP makes real-time recommendations. Over time, those recommendations should be evaluated — did the strategy that scored 85 actually produce more responses than the strategy that scored 45? The only way to know is to log outcomes and compare.
+
+OutcomeRecorder is the data collection layer. It runs in the background during normal operation, emitting a JSONL event whenever a tracked call with a target reaches a terminal state.
+
+### Outcome Tiers
+
+| Outcome | Meaning |
+|---------|---------|
+| **NO_RESPONSE** | Target was called, target did not respond |
+| **RESPONDED** | Target decoded your callsign (via `on_decode`), regardless of whether a full QSO was completed |
+| **QSO_LOGGED** | Full QSO completed and logged by WSJT-X/JTDX |
+
+Each outcome captures a snapshot of the state *at the moment the outcome fired* — including score, tier, density, competition, and IONIS tier. Crucially, the snapshot is taken **before** `clear_target()` resets state, ensuring the recorded data reflects what QSOP actually recommended.
+
+### Event Format
+
+Outcomes write to `outcome_history.jsonl` as one JSON object per line:
+
+- Compact: ~380 bytes per event
+- Append-only: no in-place updates, which means safe against truncation or concurrent access
+- Terminal events only: no intermediate state, no per-tick heartbeats
+
+### Analysis is Deferred
+
+The recorder only collects. Analysis happens on demand — the user can trigger a self-evaluation pass at any point and compare recommendation patterns against outcomes.
+
+Deliberately, this is not wired into any always-on dashboard. The recorder is quiet, the analysis is opt-in, and the raw data sits as a simple JSONL file the user can inspect, export, or feed to external tools.
+
+---
+
+## Part 8: QSO Logged Detection
 
 ### How It Works
 
@@ -289,41 +439,52 @@ This ensures you only clear when you've actually logged the station you were tar
 
 ---
 
-## Part 6: Architecture Overview
+## Part 9: Architecture Overview
 
 ```
-┌─────────────────────────────────────────────────────────────────┐
-│                     QSO Predictor v2.0.3                        │
-├─────────────────────────────────────────────────────────────────┤
-│  ┌─────────────┐  ┌─────────────┐  ┌─────────────────────────┐ │
-│  │  MQTT       │  │  UDP        │  │  Log Parser             │ │
-│  │  (PSK Rptr) │  │  (WSJT-X)   │  │  (ALL.TXT)              │ │
-│  └──────┬──────┘  └──────┬──────┘  └──────────┬──────────────┘ │
-│         │                │                     │                │
-│         ▼                ▼                     ▼                │
-│  ┌─────────────────────────────────────────────────────────────┐│
-│  │              Session Tracker                                ││
-│  │  - Pileup tracking                                          ││
-│  │  - Live behavior analysis                                   ││
-│  │  - Pattern detection                                        ││
-│  └──────────────────────┬──────────────────────────────────────┘│
-│                         │                                       │
-│  ┌──────────────────────┴──────────────────────────────────────┐│
-│  │              Behavior Predictor                             ││
-│  │  - Historical records                                       ││
-│  │  - Persona matching                                         ││
-│  │  - Prefix aggregation                                       ││
-│  │  - Bayesian inference                                       ││
-│  └──────────────────────┬──────────────────────────────────────┘│
-│                         │                                       │
-│  ┌──────────────────────┴──────────────────────────────────────┐│
-│  │              Insights Panel                                 ││
-│  │  - Pileup status                                            ││
-│  │  - Behavior display                                         ││
-│  │  - Success prediction                                       ││
-│  │  - Strategy recommendation                                  ││
-│  └─────────────────────────────────────────────────────────────┘│
-└─────────────────────────────────────────────────────────────────┘
+┌───────────────────────────────────────────────────────────────────┐
+│                        QSO Predictor                              │
+├───────────────────────────────────────────────────────────────────┤
+│  ┌─────────────┐  ┌─────────────┐  ┌─────────────────────────┐    │
+│  │  MQTT       │  │  UDP        │  │  Log Parser             │    │
+│  │  (PSK Rptr) │  │  (WSJT-X)   │  │  (ALL.TXT)              │    │
+│  └──────┬──────┘  └──────┬──────┘  └──────────┬──────────────┘    │
+│         │                │                     │                  │
+│         ▼                ▼                     ▼                  │
+│  ┌───────────────────────────────────────────────────────────────┐│
+│  │              Perspective Analyzer                             ││
+│  │  - Geographic tiering (T1/T2/T3/T4)                           ││
+│  │  - Rolling 180s window                                        ││
+│  │  - Reporter count aggregation                                 ││
+│  └──────────────────────┬────────────────────────────────────────┘│
+│                         │                                         │
+│  ┌──────────────────────┴────────────────────────────────────────┐│
+│  │              Session Tracker                                  ││
+│  │  - Pileup tracking / live behavior analysis                   ││
+│  │  - Pattern detection                                          ││
+│  └──────────────────────┬────────────────────────────────────────┘│
+│                         │                                         │
+│  ┌──────────────────────┴────────────────────────────────────────┐│
+│  │              Behavior Predictor                               ││
+│  │  - Historical records / Persona matching                      ││
+│  │  - Bayesian inference                                         ││
+│  └──────────────────────┬────────────────────────────────────────┘│
+│                         │                                         │
+│         ┌───────────────┼───────────────┐                         │
+│         ▼               ▼               ▼                         │
+│  ┌────────────┐  ┌────────────┐  ┌────────────────────┐           │
+│  │ Scoring    │  │ IONIS      │  │ Insights Panel     │           │
+│  │ Engine     │  │ Engine     │  │ - Pileup / Strategy│           │
+│  │ (band map) │  │ (propag.)  │  │ - Success prob.    │           │
+│  └────────────┘  └────────────┘  └────────────────────┘           │
+│         │                                                         │
+│         ▼                                                         │
+│  ┌────────────────────────────────────────────────────────────────┐│
+│  │              OutcomeRecorder                                   ││
+│  │  - Captures terminal-event snapshots to JSONL                  ││
+│  │  - NO_RESPONSE / RESPONDED / QSO_LOGGED                        ││
+│  └────────────────────────────────────────────────────────────────┘│
+└────────────────────────────────────────────────────────────────────┘
 ```
 
 ---

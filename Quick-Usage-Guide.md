@@ -1,13 +1,15 @@
 # Quick Usage Guide
 
-**Operational workflows for QSO Predictor v2.0.3**
+**Operational workflows for QSO Predictor**
+
+*Content current as of v2.5.3 (April 2026). For version-specific changes, see [RELEASE_NOTES](https://github.com/wu2c-peter/qso-predictor/blob/main/RELEASE_NOTES.md).*
 
 ## First-Time Setup
 
 ### 1. Install and Configure
 
-1. Download from [Releases](https://github.com/wu2c-peter/qso-predictor/releases)
-2. Run `QSO Predictor.exe`
+1. Install QSO Predictor. See [Home](Home#quick-start) for platform-specific install paths — pre-built binaries for Windows and macOS, or run from Python source on any platform (including Linux).
+2. Launch QSO Predictor.
 3. Configure your logging program:
    - **WSJT-X:** Settings → Reporting → UDP Server = `127.0.0.1`, Port = `2237`
    - **JTDX:** Settings → Reporting → UDP Server = `127.0.0.1`, Port = `2237`
@@ -15,7 +17,7 @@
 
 ### 2. Initialize Local Intelligence
 
-**This step is essential for v2.0 features:**
+**This step is essential for behavior prediction features:**
 
 1. Go to **Tools → Bootstrap Behavior**
 2. Click **"Start Bootstrap"**
@@ -61,7 +63,20 @@
 - What your radio is receiving
 - Cross-reference with top to find clear spots
 
-### Step 3: Check the Insights Panel
+### Step 3: Check the IONIS Propagation Panel
+
+The IONIS panel shows the predicted propagation state between your location and the target's grid. It classifies the path as:
+
+- **STRONG** — path is wide open; propagation is not the limiter
+- **OPEN** — usable path; moderate conditions
+- **MARGINAL** — weak path; requires good operating and some luck
+- **CLOSED** — model predicts the path is not viable right now
+
+The vs-reality comparison shows recent PSK Reporter spots from your field to the target's region. When IONIS and reality disagree, trust reality.
+
+Use IONIS as one input among several. A STRONG path with a heavy pileup and an unlucky picking pattern can still fail; a MARGINAL path with a clean frequency and a responsive target can still succeed.
+
+### Step 4: Check the Insights Panel
 
 **Pileup Status:**
 - How many callers are competing
@@ -82,7 +97,7 @@
 - **WAIT:** Pileup too heavy or poor timing
 - **TRY LATER:** Path issues or target busy
 
-### Step 4: Choose Your Frequency
+### Step 5: Choose Your Frequency
 
 **The green line** shows the recommended TX frequency.
 
@@ -90,14 +105,16 @@
 
 **Reading the Rec display:** Shows Hz offset. Enter this manually in JTDX if needed.
 
-### Step 5: Time Your Call
+**Scoring context:** QSOP's scoring engine evaluates every 60 Hz slot across the passband, combining reporter activity (proven signals), gap detection (empty but plausibly clear), local busy state, and band edge clearance. Hover over the score section to see why each slot scored the way it did.
+
+### Step 6: Time Your Call
 
 Use the strategy recommendation plus your own judgment:
 - CONNECTED status = immediate priority
 - Low pileup + good path = call now
 - Heavy pileup + weak signal = consider waiting
 
-### Step 6: After the QSO
+### Step 7: After the QSO
 
 **With Auto-clear ON:**
 - Target clears automatically when JTDX/WSJT-X logs the QSO
@@ -110,7 +127,7 @@ Use the strategy recommendation plus your own judgment:
 
 ---
 
-## Clear Target Feature (v2.0.3)
+## Clear Target Feature
 
 ### When to Clear Target
 
@@ -136,7 +153,7 @@ Use the strategy recommendation plus your own judgment:
 
 ---
 
-## Auto-Clear on QSO (v2.0.3)
+## Auto-Clear on QSO
 
 ### How It Works
 
@@ -245,6 +262,20 @@ Your Auto-clear preference is saved and restored between sessions.
 ---
 
 ## Advanced Techniques
+
+### Manual Target Entry
+
+**When to use:** You want to start gathering propagation and perspective data for a target station before they appear in your decodes — for example, a scheduled sked, a DXpedition you're about to chase, or a station whose grid you know from spotting networks.
+
+**How:**
+1. File menu → Manual Target Entry
+2. Enter the callsign
+3. Enter the Maidenhead grid (4- or 6-character)
+4. Confirm
+
+QSOP treats the manual entry exactly like a click-selected target. The band map, IONIS prediction, and path status all populate as if you'd double-clicked the station in the decode table.
+
+**Clearing manual target:** Same as any other target — Ctrl+R, the Clear Target button, or let Auto-clear handle it after logging.
 
 ### Using Purist Mode
 

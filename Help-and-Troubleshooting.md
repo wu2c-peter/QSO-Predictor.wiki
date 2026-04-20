@@ -1,6 +1,8 @@
 # Help and Troubleshooting
 
-**Common problems and solutions for QSO Predictor v2.0.6**
+**Common problems and solutions for QSO Predictor**
+
+*Content maintained at feature level. For per-release fixes, see [RELEASE_NOTES](https://github.com/wu2c-peter/qso-predictor/blob/main/RELEASE_NOTES.md). Last comprehensive wiki review: April 2026 (v2.5.3).*
 
 ---
 
@@ -15,13 +17,43 @@
 2. Click "Run anyway"
 3. If that doesn't work, right-click the .exe → Properties → Unblock
 
-**Why this happens:** The executable isn't code-signed. This is a common issue for open-source software.
+**Why this happens:** The executable isn't code-signed with a recognized publisher certificate. This is a common issue for independent open-source software. SmartScreen has a "Run anyway" escape hatch, so this is an annoyance, not a blocker.
+
+### Smart App Control (SAC) blocks QSO Predictor
+
+**Problem:** "Smart App Control blocked an app that may be unsafe" dialog. No "Run anyway" button.
+
+This is different from SmartScreen. Smart App Control is a stricter Windows 11 security layer that became more common on recent Windows installs. Unlike SmartScreen, SAC has no per-app exception — you cannot click through the warning.
+
+You have two options:
+
+**Option 1: Run from Python source.** Python scripts run through the Python interpreter, which SAC trusts. Requires Python 3.10+ and the dependencies in `requirements.txt`:
+```
+python main_v2.py
+```
+This avoids the issue entirely.
+
+**Option 2: Disable SAC temporarily.**
+
+Before you do this, check your Windows build: press `Win+R`, type `winver`, hit Enter.
+
+- **Windows 11 24H2 build 26100.8246 or later, OR 25H2 build 26200.8246 or later:** Microsoft's April 2026 update added the ability to turn SAC off and back on without reinstalling Windows. You're safe to toggle.
+- **Older builds:** Turning SAC off is effectively permanent — re-enabling requires a Windows reinstall. You may want to wait for a Windows update before disabling.
+
+**Extra safety check:** Even with a qualifying build, go to Settings → Privacy & Security → Windows Security → App & Browser Control → Smart App Control settings and **look at the page before touching anything**. If you see a simple on/off toggle with no warning about reinstalling Windows, you've got the toggle capability. If you still see a reinstall warning, your device hasn't received the staged rollout flag yet — wait rather than disable.
+
+**To disable (once you've confirmed the toggle is available):**
+Windows Security → App & Browser Control → Smart App Control → Off.
+
+Your other security layers (Windows Defender, SmartScreen, firewall) remain active.
+
+**Why SAC blocks QSO Predictor:** SAC is primarily a reputation-based gate. New or small-audience unsigned software gets blocked until it accumulates enough positive telemetry across Microsoft's user base. QSO Predictor is currently unsigned — code signing is on the project roadmap. Every new release starts at zero reputation until signing is in place, so you may need to repeat this process on updates.
 
 ### macOS Installation
 
 **Problem:** App won't open or shows security warning.
 
-**Solution:** The v2.0.6 DMG is signed and notarized by Apple. It should open without issues. If you see a warning:
+**Solution:** Current QSO Predictor DMGs are signed and notarized by Apple and should open without issues. If you see a warning:
 1. Right-click the app → Open
 2. Click "Open" in the dialog
 
@@ -122,7 +154,7 @@ All apps listen on same multicast address.
 
 **Why this happens:** JTDX thinks it's already on station A, so it doesn't re-send the UDP message. QSO Predictor changed targets independently.
 
-**Solution (v2.0.6):** Use the **Sync to JTDX** button:
+**Solution:** Use the **Sync to JTDX** button:
 - Click the **⟳** button next to the target callsign
 - Or click **"Sync to JTDX"** in the toolbar
 - Or press **Ctrl+Y**
@@ -170,6 +202,39 @@ This forces QSO Predictor to match JTDX's current selection.
 
 ---
 
+## Propagation Prediction (IONIS)
+
+### IONIS Widget Shows "Awaiting target grid…"
+
+**Problem:** The IONIS propagation prediction panel doesn't display a forecast.
+
+**Cause:** IONIS requires the target's Maidenhead grid to compute a prediction. If the grid isn't available, the widget waits rather than displaying a misleading result.
+
+**Where grids come from:**
+1. UDP Status message from WSJT-X/JTDX (when you double-click a station)
+2. PSK Reporter MQTT stream (when the target appears in spot data)
+3. Your own manual entry (see Manual Target Entry below)
+
+If none of these sources have provided a grid, the widget remains in its waiting state until one does.
+
+### IONIS Prediction Disagrees with Reality
+
+**Problem:** IONIS says OPEN but you're not getting responses (or vice versa).
+
+IONIS predicts the ionospheric propagation *path*. Actual QSO success depends on many other factors (power, antenna, local QRM, target's listening pattern, pileup density). The vs-reality comparison panel shows recent PSK Reporter spots from your field — if your field is seeing spots to the target's region, the path is clearly open regardless of model output.
+
+Treat IONIS as one signal among several, not as the oracle. When IONIS and PSK Reporter reality disagree, reality wins.
+
+### Manual Target Entry
+
+**When to use:** Target station isn't appearing in your decodes yet but you want to start gathering propagation and perspective data on them.
+
+**How:** File menu → Manual Target Entry → enter callsign and grid. QSOP treats this as the target until cleared, same as a click-selected target.
+
+**Caveat:** Short grids (4-character) may desync with some features that expect 6-character grids. This is handled automatically but if you see odd behavior, try entering a full 6-character grid.
+
+---
+
 ## Display Issues
 
 ### Band Map Empty
@@ -195,11 +260,12 @@ This forces QSO Predictor to match JTDX's current selection.
 
 **Problem:** Splitter positions or panel sizes reset on restart.
 
-**Fixed in v2.0.6:** Window geometry, splitter positions, and dock widget sizes are now saved automatically.
+Window geometry, splitter positions, and dock widget sizes are saved automatically on close.
 
-If still having issues:
+If you have issues:
 - Ensure you close the app normally (not force quit)
 - Check config file is writable: `%APPDATA%\QSO Predictor\qso_predictor.ini`
+- On Windows, `setCorner()` must be re-applied after `restoreState()` — if dock layout looks wrong after an update, reset layout via config file deletion
 
 ---
 
@@ -209,11 +275,9 @@ If still having issues:
 
 **Problem:** QSO Predictor using excessive CPU.
 
-**Fixed in v2.0.6:** CPU usage reduced from 38% to 6% at idle on macOS. If still experiencing issues:
-
 1. **Many decodes:** Heavy contest activity = more processing (normal)
 2. **Stuck loop:** Try restarting application
-3. **Old version:** Update to v2.0.6 or later
+3. **Old version:** Update to the latest release — performance has been tuned over multiple releases
 
 ### Memory Growing Over Time
 
@@ -303,7 +367,7 @@ A: Currently FT8/FT4 only.
 A: Yes! Local Intelligence works fully offline. Only target perspective requires PSK Reporter.
 
 **Q: Does it work on Mac?**
-A: Yes! v2.0.6 includes a signed and notarized macOS DMG.
+A: Yes. Current releases include a signed and notarized macOS DMG. Linux users run from source.
 
 **Q: Is my data uploaded anywhere?**
 A: No. QSO Predictor only downloads PSK Reporter data. Your logs stay local.
