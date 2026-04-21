@@ -2,7 +2,7 @@
 
 **Real-Time Tactical Assistant for FT8 & FT4**
 
-*Current release: v2.5.3. For per-release changes, see [RELEASE_NOTES](https://github.com/wu2c-peter/qso-predictor/blob/main/RELEASE_NOTES.md) in the main repository.*
+*Current release: v2.5.4. For per-release changes, see [RELEASE_NOTES](https://github.com/wu2c-peter/qso-predictor/blob/main/RELEASE_NOTES.md) in the main repository.*
 
 > This wiki covers how QSO Predictor works and how to use it. It is maintained at a feature level rather than per patch release — if you're looking for bug-fix details for a specific version, check RELEASE_NOTES.
 
