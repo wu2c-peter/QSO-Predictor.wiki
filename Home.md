@@ -228,3 +228,4 @@ The decode table's **Path** column shows whether your signal reaches each statio
 - [GitHub Repository](https://github.com/wu2c-peter/qso-predictor)
 - [Download Latest Release](https://github.com/wu2c-peter/qso-predictor/releases)
 - [Discussions](https://github.com/wu2c-peter/qso-predictor/discussions)
+- [Privacy Policy](https://github.com/wu2c-peter/qso-predictor/blob/main/PRIVACY.md)
