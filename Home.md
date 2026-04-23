@@ -2,7 +2,7 @@
 
 **Real-Time Tactical Assistant for FT8 & FT4**
 
-*Current release: v2.5.4. For per-release changes, see [RELEASE_NOTES](https://github.com/wu2c-peter/qso-predictor/blob/main/RELEASE_NOTES.md) in the main repository.*
+*Current release: v2.5.3. For per-release changes, see [RELEASE_NOTES](https://github.com/wu2c-peter/qso-predictor/blob/main/RELEASE_NOTES.md) in the main repository.*
 
 > This wiki covers how QSO Predictor works and how to use it. It is maintained at a feature level rather than per patch release — if you're looking for bug-fix details for a specific version, check RELEASE_NOTES.
 
@@ -22,14 +22,22 @@ The result: fewer wasted calls, smarter frequency choices, better target selecti
 
 ## Quick Start
 
-QSO Predictor can be run from a pre-built binary (Windows and macOS) or from Python source (all platforms, including Linux). Source is also the fallback when Windows Smart App Control blocks the .exe.
+QSO Predictor has three install paths: the **Microsoft Store** (Windows, easiest), a **pre-built binary** (Windows `.zip`, macOS `.dmg`), or running from **Python source** (all platforms, including Linux). Source is also the fallback when Windows Smart App Control blocks the `.exe`.
 
-### Windows — pre-built binary
+### Windows — Microsoft Store
+
+[**Install from Microsoft Store →**](https://apps.microsoft.com/detail/9MWCW2FTB866)
+
+One-click install, signed by Microsoft, automatic updates, no SmartScreen or Smart App Control issues. Requires Windows 10 version 1809 (October 2018 Update) or later.
+
+This is the easiest path for most Windows users. Pick one of the options below if you can't or don't want to use the Store (e.g., Store is blocked on your network, you don't want a Microsoft account in the loop, or you want a portable install).
+
+### Windows — pre-built binary (GitHub release)
 
 1. Download the latest `.zip` from [Releases](https://github.com/wu2c-peter/qso-predictor/releases)
 2. Extract and run `QSO Predictor.exe`
 3. **First run:** Windows SmartScreen may warn — click "More info" → "Run anyway"
-4. **Windows 11 with Smart App Control enabled:** SAC will block QSO Predictor with no "Run anyway" option. Either run from source (below) or see [Help-and-Troubleshooting](Help-and-Troubleshooting#smart-app-control-sac-blocks-qso-predictor) for the disable-SAC path.
+4. **Windows 11 with Smart App Control enabled:** SAC will block the binary with no "Run anyway" option. Install from the Microsoft Store instead (recommended), run from source (below), or see [Help-and-Troubleshooting](Help-and-Troubleshooting#smart-app-control-sac-blocks-qso-predictor) for the disable-SAC path.
 
 ### macOS — pre-built binary
 
@@ -73,39 +81,6 @@ Once QSO Predictor is running:
 1. In WSJT-X or JTDX: **Settings → Reporting → UDP Server** = `127.0.0.1`, **Port** = `2237`
 2. Ensure "Accept UDP Requests" is checked
 3. Start decoding — select a target station in QSO Predictor's decode table to see their perspective
-
-## QSO Predictor in Action
-
-A real 40m FT8 QSO with **V31DL (Belize, EK57)** from Massachusetts (FN42), completed using QSO Predictor's recommendations.
-
-### Step 1 — Target identified, all intelligence layers aligned
-
-![QSOP detecting V31DL with all intelligence layers converging on CALL NOW](images/QSOP-heardbytarget.png)
-
-QSOP flagged V31DL with all four intelligence layers agreeing:
-
-- **Path Intelligence:** Target decoded your signal at -17 dB — you're in their receiver
-- **PSK Reporter:** Path confirmed via regional reporters
-- **IONIS Propagation:** 40m FN42→EK57 **OPEN** (3,280 km, SFI 105, Kp 2)
-- **Behavior:** Methodical operator, 90% confidence from 32 prior observations
-- **Pileup:** Low competition (1 competitor at target)
-
-Recommendation: **CALL NOW**.
-
-### Step 2 — QSO confirmed
-
-![QSOP showing completed four-message FT8 exchange with V31DL ending in RR73](images/QSOP-RR73.png)
-
-Clean four-message FT8 exchange with V31DL:
-
-```
-WU2C V31DL -15        ← V31DL replies with signal report
-V31DL WU2C R+00       ← WU2C confirms with report back
-WU2C V31DL RR73       ← V31DL seals the QSO
-V31DL WU2C 73         ← WU2C final 73
-```
-
-Belize in the log. This is what "see the band from the DX station's perspective" looks like in practice — intelligence that tells you when to call, not just what you're hearing.
 
 ## Understanding the Display
 
@@ -225,7 +200,7 @@ The decode table's **Path** column shows whether your signal reaches each statio
 
 ## Links
 
+- [Microsoft Store listing](https://apps.microsoft.com/detail/9MWCW2FTB866)
 - [GitHub Repository](https://github.com/wu2c-peter/qso-predictor)
 - [Download Latest Release](https://github.com/wu2c-peter/qso-predictor/releases)
 - [Discussions](https://github.com/wu2c-peter/qso-predictor/discussions)
-- [Privacy Policy](https://github.com/wu2c-peter/qso-predictor/blob/main/PRIVACY.md)
