@@ -2,9 +2,9 @@
 
 **Real-Time Tactical Assistant for FT8 & FT4**
 
-*Current release: v2.5.3. For per-release changes, see [RELEASE_NOTES](https://github.com/wu2c-peter/qso-predictor/blob/main/RELEASE_NOTES.md) in the main repository.*
+*For per-release changes, see [release notes](https://github.com/wu2c-peter/qso-predictor/tree/main/dev-docs) and [GitHub releases](https://github.com/wu2c-peter/qso-predictor/releases).*
 
-> This wiki covers how QSO Predictor works and how to use it. It is maintained at a feature level rather than per patch release — if you're looking for bug-fix details for a specific version, check RELEASE_NOTES.
+> This wiki covers how QSO Predictor works and how to use it. It is maintained at a feature level rather than per patch release — if you're looking for bug-fix details for a specific version, check the release notes.
 
 ---
 
@@ -37,7 +37,7 @@ This is the easiest path for most Windows users. Pick one of the options below i
 1. Download the latest `.zip` from [Releases](https://github.com/wu2c-peter/qso-predictor/releases)
 2. Extract and run `QSO Predictor.exe`
 3. **First run:** Windows SmartScreen may warn — click "More info" → "Run anyway"
-4. **Windows 11 with Smart App Control enabled:** SAC will block the binary with no "Run anyway" option. Install from the Microsoft Store instead (recommended), run from source (below), or see [Help-and-Troubleshooting](Help-and-Troubleshooting#smart-app-control-sac-blocks-qso-predictor) for the disable-SAC path.
+4. **Windows 11 with Smart App Control enabled:** SAC will block the binary with no "Run anyway" option. Install from the Microsoft Store instead (recommended), run from source (below), or see [Help-and-Troubleshooting](https://github.com/wu2c-peter/QSO-Predictor/wiki/Help-and-Troubleshooting#smart-app-control-sac-blocks-qso-predictor) for the disable-SAC path.
 
 ### macOS — pre-built binary
 
@@ -51,7 +51,7 @@ Source is the only path on Linux, and the most reliable path anywhere when binar
 
 **Prerequisites:** Python 3.10 or higher, git.
 
-```bash
+```
 git clone https://github.com/wu2c-peter/qso-predictor.git
 cd qso-predictor
 pip install -r requirements.txt
@@ -59,20 +59,22 @@ python main_v2.py
 ```
 
 Notes:
-- On Windows, if `python` points to the wrong version, use `py -3.10 main_v2.py`.
-- On macOS and Linux, you may need `python3` instead of `python`, and `pip3` instead of `pip`.
-- **Virtual environments:** strongly recommended on macOS/Linux (where system Python is tangled up with the OS), optional on Windows (where Python installs are cleanly per-user). To use one:
-   ```bash
-   python -m venv venv
-   # Activate: macOS/Linux
-   source venv/bin/activate
-   # Activate: Windows
-   venv\Scripts\activate
-   # Then:
-   pip install -r requirements.txt
-   python main_v2.py
-   ```
-- Running from source bypasses Windows SmartScreen and Smart App Control entirely, because the trusted Python interpreter is doing the executing, not an unsigned QSOP binary.
+
+* On Windows, if `python` points to the wrong version, use `py -3.10 main_v2.py`.
+* On macOS and Linux, you may need `python3` instead of `python`, and `pip3` instead of `pip`.
+* **Virtual environments:** strongly recommended on macOS/Linux (where system Python is tangled up with the OS), optional on Windows (where Python installs are cleanly per-user). To use one:
+
+  ```
+  python -m venv venv
+  # Activate: macOS/Linux
+  source venv/bin/activate
+  # Activate: Windows
+  venv\Scripts\activate
+  # Then:
+  pip install -r requirements.txt
+  python main_v2.py
+  ```
+* Running from source bypasses Windows SmartScreen and Smart App Control entirely, because the trusted Python interpreter is doing the executing, not an unsigned QSOP binary.
 
 ### Configure WSJT-X / JTDX (all install methods)
 
@@ -84,7 +86,7 @@ Once QSO Predictor is running:
 
 ## Understanding the Display
 
-![QSO Predictor main window showing decode table, band map with target perspective, score graph, and insights panel with IONIS propagation prediction](images/QSOP-full-window-overview.png)
+![QSO Predictor main window showing decode table, band map with target perspective, score graph, and insights panel with IONIS propagation prediction](https://github.com/wu2c-peter/QSO-Predictor/wiki/images/QSOP-full-window-overview.png)
 
 QSO Predictor's main window brings together five things on one screen: the decode table with path status per station, the target view (band map) showing what the target station hears, the scoring curve, the insights panel with behavior and strategy, and the IONIS propagation prediction. The sections below walk through each one.
 
@@ -95,7 +97,7 @@ The band map has three sections:
 What the target station (and nearby stations) are hearing. Color-coded by geographic proximity:
 
 | Color | Source | Meaning |
-|-------|--------|---------|
+| --- | --- | --- |
 | **Cyan** | Target Station | Signals the target is actually decoding |
 | **Bright Blue** | Same Grid | Stations in same 4-char grid hear these |
 | **Medium Blue** | Same Field | Stations in same 2-char field hear these |
@@ -104,7 +106,7 @@ What the target station (and nearby stations) are hearing. Color-coded by geogra
 Cyan bars show **count numbers** indicating how many signals are stacked at each frequency:
 
 | Count | Bar Color | Label | What It Means |
-|-------|-----------|-------|---------------|
+| --- | --- | --- | --- |
 | **1-3** | Bright Cyan | Cyan | **Ideal** — proven frequency, not saturated |
 | **4-5** | Cyan-Blue | Yellow | Warning — getting crowded |
 | **6+** | Dim Blue | Orange | Crowded — decoder performance degrades |
@@ -114,7 +116,7 @@ Cyan bars show **count numbers** indicating how many signals are stacked at each
 A visual representation of the recommendation algorithm's scoring across all frequencies.
 
 | Score | Color | Meaning |
-|-------|-------|---------|
+| --- | --- | --- |
 | 85-100 | Green | Excellent — proven with 1-3 signals |
 | 60-84 | Cyan | Good — proven or clear gap |
 | 40-59 | Yellow | Moderate — unproven or light congestion |
@@ -122,15 +124,16 @@ A visual representation of the recommendation algorithm's scoring across all fre
 | 0-19 | Red | Avoid — blocked or edge |
 
 **Line style matters:**
-- **Solid line** = Algorithm has tier1 (proven) data
-- **Dotted line** = Gap-based scoring only (no perspective data)
+
+* **Solid line** = Algorithm has tier1 (proven) data
+* **Dotted line** = Gap-based scoring only (no perspective data)
 
 ### Bottom Section: Your Local Decodes
 
 What your radio is receiving, color-coded by signal strength:
 
 | Color | SNR | Meaning |
-|-------|-----|---------|
+| --- | --- | --- |
 | Green | > 0 dB | Strong |
 | Yellow | -10 to 0 dB | Medium |
 | Red | < -10 dB | Weak |
@@ -138,7 +141,7 @@ What your radio is receiving, color-coded by signal strength:
 ## The Overlay Lines
 
 | Line | Color | Meaning |
-|------|-------|---------|
+| --- | --- | --- |
 | Target | Magenta | Target station's TX frequency |
 | TX | Yellow (dotted) | Your current TX frequency |
 | Rec | Green | Recommended TX frequency |
@@ -154,7 +157,7 @@ Use this to read off a specific frequency from the Rec display for manual entry 
 The decode table's **Path** column shows whether your signal reaches each station's area:
 
 | Status | Color | Meaning |
-|--------|-------|---------|
+| --- | --- | --- |
 | **CONNECTED** | Cyan | Target has decoded YOUR signal — call them! |
 | **Path Open** | Green | Stations near target heard you — path confirmed |
 | **No Path** | Orange | Reporters exist but haven't heard you |
@@ -163,7 +166,7 @@ The decode table's **Path** column shows whether your signal reaches each statio
 ## Keyboard Shortcuts
 
 | Shortcut | Action |
-|----------|--------|
+| --- | --- |
 | **Ctrl+R** | Clear target selection |
 | **Ctrl+Y** | Sync target to WSJT-X/JTDX |
 | **Ctrl+S** | Open Settings |
@@ -176,9 +179,9 @@ The decode table's **Path** column shows whether your signal reaches each statio
 2. **Wait for decodes** to populate the table
 3. **Select a target** — click a row or double-click in WSJT-X/JTDX
 4. **Read the band map:**
-   - Look for cyan bars with counts of **1-3** (ideal frequencies)
-   - Check the score graph for green peaks
-   - Avoid areas with counts of **6+** (crowded)
+   * Look for cyan bars with counts of **1-3** (ideal frequencies)
+   * Check the score graph for green peaks
+   * Avoid areas with counts of **6+** (crowded)
 5. **Check the Path column** — CONNECTED or Path Open means you have a chance
 6. **Set your TX frequency** to a high-scoring spot
 
@@ -194,13 +197,13 @@ The decode table's **Path** column shows whether your signal reaches each statio
 
 ## See Also
 
-- [Quick-Usage-Guide](Quick-Usage-Guide) — Operational workflows
-- [QSO-Predictor-How-and-Why-It-Works](QSO-Predictor-How-and-Why-It-Works) — Technical details
-- [Help-and-Troubleshooting](Help-and-Troubleshooting) — Common problems and solutions
+* [Quick-Usage-Guide](https://github.com/wu2c-peter/QSO-Predictor/wiki/Quick-Usage-Guide) — Operational workflows
+* [QSO-Predictor-How-and-Why-It-Works](https://github.com/wu2c-peter/QSO-Predictor/wiki/QSO-Predictor-How-and-Why-It-Works) — Technical details
+* [Help-and-Troubleshooting](https://github.com/wu2c-peter/QSO-Predictor/wiki/Help-and-Troubleshooting) — Common problems and solutions
 
 ## Links
 
-- [Microsoft Store listing](https://apps.microsoft.com/detail/9MWCW2FTB866)
-- [GitHub Repository](https://github.com/wu2c-peter/qso-predictor)
-- [Download Latest Release](https://github.com/wu2c-peter/qso-predictor/releases)
-- [Discussions](https://github.com/wu2c-peter/qso-predictor/discussions)
+* [Microsoft Store listing](https://apps.microsoft.com/detail/9MWCW2FTB866)
+* [GitHub Repository](https://github.com/wu2c-peter/qso-predictor)
+* [Download Latest Release](https://github.com/wu2c-peter/qso-predictor/releases)
+* [Discussions](https://github.com/wu2c-peter/qso-predictor/discussions)

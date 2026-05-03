@@ -2,7 +2,7 @@
 
 **Common problems and solutions for QSO Predictor**
 
-*Content maintained at feature level. For per-release fixes, see [RELEASE_NOTES](https://github.com/wu2c-peter/qso-predictor/blob/main/RELEASE_NOTES.md). Last comprehensive wiki review: April 2026 (v2.5.3).*
+*Content maintained at feature level. For per-release fixes, see [release notes](https://github.com/wu2c-peter/qso-predictor/tree/main/dev-docs) and [GitHub releases](https://github.com/wu2c-peter/qso-predictor/releases).*
 
 ---
 
@@ -13,6 +13,7 @@
 **Problem:** "Windows protected your PC" warning on first run.
 
 **Solution:**
+
 1. Click "More info"
 2. Click "Run anyway"
 3. If that doesn't work, right-click the .exe → Properties → Unblock
@@ -28,17 +29,19 @@ This is different from SmartScreen. Smart App Control is a stricter Windows 11 s
 You have two options:
 
 **Option 1: Run from Python source.** Python scripts run through the Python interpreter, which SAC trusts. Requires Python 3.10+ and the dependencies in `requirements.txt`:
+
 ```
 python main_v2.py
 ```
+
 This avoids the issue entirely.
 
 **Option 2: Disable SAC temporarily.**
 
 Before you do this, check your Windows build: press `Win+R`, type `winver`, hit Enter.
 
-- **Windows 11 24H2 build 26100.8246 or later, OR 25H2 build 26200.8246 or later:** Microsoft's April 2026 update added the ability to turn SAC off and back on without reinstalling Windows. You're safe to toggle.
-- **Older builds:** Turning SAC off is effectively permanent — re-enabling requires a Windows reinstall. You may want to wait for a Windows update before disabling.
+* **Windows 11 24H2 build 26100.8246 or later, OR 25H2 build 26200.8246 or later:** Microsoft's April 2026 update added the ability to turn SAC off and back on without reinstalling Windows. You're safe to toggle.
+* **Older builds:** Turning SAC off is effectively permanent — re-enabling requires a Windows reinstall. You may want to wait for a Windows update before disabling.
 
 **Extra safety check:** Even with a qualifying build, go to Settings → Privacy & Security → Windows Security → App & Browser Control → Smart App Control settings and **look at the page before touching anything**. If you see a simple on/off toggle with no warning about reinstalling Windows, you've got the toggle capability. If you still see a reinstall warning, your device hasn't received the staged rollout flag yet — wait rather than disable.
 
@@ -54,6 +57,7 @@ Your other security layers (Windows Defender, SmartScreen, firewall) remain acti
 **Problem:** App won't open or shows security warning.
 
 **Solution:** Current QSO Predictor DMGs are signed and notarized by Apple and should open without issues. If you see a warning:
+
 1. Right-click the app → Open
 2. Click "Open" in the dialog
 
@@ -62,7 +66,9 @@ Your other security layers (Windows Defender, SmartScreen, firewall) remain acti
 **Problem:** Double-clicking does nothing, or window briefly appears and closes.
 
 **Solutions:**
+
 1. **Run from command line** to see error messages:
+
    ```
    cd "path\to\QSO Predictor"
    "QSO Predictor.exe"
@@ -76,9 +82,10 @@ Your other security layers (Windows Defender, SmartScreen, firewall) remain acti
 **Problem:** Import errors or syntax errors when running `python main_v2.py`
 
 **Solution:**
-- Ensure Python 3.10 or higher: `python --version`
-- Install dependencies: `pip install -r requirements.txt`
-- On Windows, try: `py -3.10 main_v2.py`
+
+* Ensure Python 3.10 or higher: `python --version`
+* Install dependencies: `pip install -r requirements.txt`
+* On Windows, try: `py -3.10 main_v2.py`
 
 ---
 
@@ -89,25 +96,24 @@ Your other security layers (Windows Defender, SmartScreen, firewall) remain acti
 **Check these in order:**
 
 1. **WSJT-X/JTDX UDP settings:**
-   - Settings → Reporting → UDP Server: `127.0.0.1`
-   - Port: `2237`
-   - "Accept UDP Requests" checked
 
+   * Settings → Reporting → UDP Server: `127.0.0.1`
+   * Port: `2237`
+   * "Accept UDP Requests" checked
 2. **Using Multicast? (JTAlert, N3FJP users)**
-   - If JTDX is configured for multicast (e.g., `239.0.0.2`)
-   - Edit your QSO Predictor config file:
-     - Windows: `%APPDATA%\QSO Predictor\qso_predictor.ini`
-     - macOS: `~/Library/Application Support/QSO Predictor/qso_predictor.ini`
-   - Add/edit under `[NETWORK]`:
-     ```ini
+
+   * If JTDX is configured for multicast (e.g., `239.0.0.2`)
+   * Edit your QSO Predictor config file:
+     + Windows: `%APPDATA%\QSO Predictor\qso_predictor.ini`
+     + macOS: `~/Library/Application Support/QSO Predictor/qso_predictor.ini`
+   * Add/edit under `[NETWORK]`:
+
+     ```
      udp_ip = 239.0.0.2
      udp_port = 2237
      ```
-
 3. **Firewall:** Windows Firewall may block UDP — add exception for port 2237
-
 4. **Port conflict:** Another application using port 2237? See "Running with GridTracker" below
-
 5. **WSJT-X/JTDX actually running:** Is it decoding? Check its own display first
 
 ### Running with GridTracker / Other Apps
@@ -117,19 +123,23 @@ Your other security layers (Windows Defender, SmartScreen, firewall) remain acti
 **Key principle:** Each UDP port can only have one listener (unless using multicast).
 
 **Option 1: Secondary UDP (Simplest)**
+
 ```
 JTDX ──► 2237 ──► GridTracker
     └──► 2238 ──► QSO Predictor
 ```
+
 1. GridTracker stays on default port 2237
 2. In JTDX: Settings → Reporting → Secondary UDP Server → `127.0.0.1` port `2238`
 3. In QSO Predictor: Edit → Settings → Network → Port `2238`
 
 **Option 2: Multicast**
+
 ```
 JTDX ──► 239.0.0.2:2237 ──┬──► GridTracker
                          └──► QSO Predictor
 ```
+
 All apps listen on same multicast address.
 
 ### MQTT Connection Failed
@@ -137,6 +147,7 @@ All apps listen on same multicast address.
 **Problem:** No PSK Reporter data (perspective view empty)
 
 **Solutions:**
+
 1. **Internet connection:** MQTT requires internet
 2. **Firewall:** MQTT uses port 1883/8883
 3. **Corporate network:** Some networks block MQTT
@@ -155,10 +166,11 @@ All apps listen on same multicast address.
 **Why this happens:** JTDX thinks it's already on station A, so it doesn't re-send the UDP message. QSO Predictor changed targets independently.
 
 **Solution:** Use the **Sync to JTDX** button:
-- Click the **⟳** button next to the target callsign
-- Or click **"Sync to JTDX"** in the toolbar
-- Or press **Ctrl+Y**
-- Or use Edit menu → "Sync to WSJT-X/JTDX"
+
+* Click the **⟳** button next to the target callsign
+* Or click **"Sync to JTDX"** in the toolbar
+* Or press **Ctrl+Y**
+* Or use Edit menu → "Sync to WSJT-X/JTDX"
 
 This forces QSO Predictor to match JTDX's current selection.
 
@@ -177,9 +189,10 @@ This forces QSO Predictor to match JTDX's current selection.
 **Problem:** "Bootstrap complete: 0 stations analyzed"
 
 **Causes and solutions:**
+
 1. **No log files found:** Check WSJT-X/JTDX has created ALL.TXT files
-   - WSJT-X: `%LOCALAPPDATA%\WSJT-X\`
-   - JTDX: `%LOCALAPPDATA%\JTDX\`
+   * WSJT-X: `%LOCALAPPDATA%\WSJT-X\`
+   * JTDX: `%LOCALAPPDATA%\JTDX\`
 2. **Log files too old:** Bootstrap only looks at last 14 days
 3. **Different installation location:** Custom paths not auto-detected
 
@@ -188,6 +201,7 @@ This forces QSO Predictor to match JTDX's current selection.
 **Problem:** Behavior panel always shows "Observing..."
 
 **Possible causes:**
+
 1. **Station doesn't CQ:** We can only track stations that CQ
 2. **Too few observations:** Need 3+ QSOs to make a prediction
 3. **Session not tracked:** Try re-selecting the target
@@ -211,6 +225,7 @@ This forces QSO Predictor to match JTDX's current selection.
 **Cause:** IONIS requires the target's Maidenhead grid to compute a prediction. If the grid isn't available, the widget waits rather than displaying a misleading result.
 
 **Where grids come from:**
+
 1. UDP Status message from WSJT-X/JTDX (when you double-click a station)
 2. PSK Reporter MQTT stream (when the target appears in spot data)
 3. Your own manual entry (see Manual Target Entry below)
@@ -242,6 +257,7 @@ Treat IONIS as one signal among several, not as the oracle. When IONIS and PSK R
 **Problem:** No bars in the band map.
 
 **Solutions:**
+
 1. **No target selected:** Click a station in the decode table
 2. **No perspective data:** Target area may have no PSK Reporter coverage
 3. **Wrong band:** Ensure band filter matches your current band
@@ -252,6 +268,7 @@ Treat IONIS as one signal among several, not as the oracle. When IONIS and PSK R
 **Problem:** Right-side panel not visible.
 
 **Solutions:**
+
 1. **Panel hidden:** Tools menu → Show Local Intelligence Panel
 2. **Window too narrow:** Panel may be collapsed — widen window
 3. **Reset layout:** Delete config file and restart (see "Clearing All Settings")
@@ -263,9 +280,10 @@ Treat IONIS as one signal among several, not as the oracle. When IONIS and PSK R
 Window geometry, splitter positions, and dock widget sizes are saved automatically on close.
 
 If you have issues:
-- Ensure you close the app normally (not force quit)
-- Check config file is writable: `%APPDATA%\QSO Predictor\qso_predictor.ini`
-- On Windows, `setCorner()` must be re-applied after `restoreState()` — if dock layout looks wrong after an update, reset layout via config file deletion
+
+* Ensure you close the app normally (not force quit)
+* Check config file is writable: `%APPDATA%\QSO Predictor\qso_predictor.ini`
+* On Windows, `setCorner()` must be re-applied after `restoreState()` — if dock layout looks wrong after an update, reset layout via config file deletion
 
 ---
 
@@ -281,20 +299,24 @@ If you have issues:
 
 ### Memory Growing Over Time
 
-**Problem:** Memory usage keeps increasing
+**Problem:** Memory usage keeps increasing during long sessions.
 
-**Normal causes:**
-- Decode history accumulates (capped at 10,000)
-- Perspective data for multiple targets
-- Session cache for observed stations
+Versions before v2.5.5 had a cache pruning gap that caused gradual memory growth on continuous multi-day sessions. **v2.5.5 fixed this** — memory now stays stable indefinitely.
 
-**If excessive:** Restart application
+**If you're on v2.5.5 or later and still seeing memory growth**, please [open an issue](https://github.com/wu2c-peter/qso-predictor/issues) with:
+
+* Approximate session length when growth became noticeable
+* Approximate growth rate
+* Output of one `Analyzer cache health` log line (search the log file for that string)
+
+**If you're on v2.5.4 or earlier**, update via Microsoft Store, GitHub release, or `git pull` (source).
 
 ### Slow Startup
 
 **Problem:** Application takes 30+ seconds to start
 
 **Causes:**
+
 1. **Antivirus scanning:** Add exception for QSO Predictor folder
 2. **Network timeout:** MQTT connection attempt can delay startup
 3. **Large history file:** behavior_history.json over 10MB — consider clearing
@@ -306,24 +328,28 @@ If you have issues:
 ### Clearing History
 
 **To reset behavior history:**
+
 ```
 del "%USERPROFILE%\.qso-predictor\behavior_history.json"
 ```
+
 Then run bootstrap again to rebuild.
 
 ### Clearing All Settings
 
 **Full reset:**
+
 ```
 rmdir /s /q "%USERPROFILE%\.qso-predictor"
 del "%APPDATA%\QSO Predictor\qso_predictor.ini"
 ```
+
 This removes all settings, history, and trained models.
 
 ### Config File Locations
 
 | Platform | Config File |
-|----------|-------------|
+| --- | --- |
 | Windows | `%APPDATA%\QSO Predictor\qso_predictor.ini` |
 | macOS | `~/Library/Application Support/QSO Predictor/qso_predictor.ini` |
 | Linux | `~/.config/QSO Predictor/qso_predictor.ini` |
@@ -336,11 +362,11 @@ This removes all settings, history, and trained models.
 
 1. **Check this page first:** Problem may already be documented
 2. **Collect information:**
-   - QSO Predictor version (Help → About)
-   - Operating system
-   - WSJT-X/JTDX version
-   - Steps to reproduce
-   - Error messages (if running from command line)
+   * QSO Predictor version (Help → About)
+   * Operating system
+   * WSJT-X/JTDX version
+   * Steps to reproduce
+   * Error messages (if running from command line)
 3. **Open issue:** [GitHub Issues](https://github.com/wu2c-peter/qso-predictor/issues)
 
 ### Useful Debug Information
@@ -385,6 +411,6 @@ A: Delete `%APPDATA%\QSO Predictor\qso_predictor.ini` and restart.
 
 ## See Also
 
-- [Home](Home) — Overview and quick start
-- [Quick-Usage-Guide](Quick-Usage-Guide) — Operational workflows
-- [QSO-Predictor-How-and-Why-It-Works](QSO-Predictor-How-and-Why-It-Works) — Technical details
+* [Home](https://github.com/wu2c-peter/QSO-Predictor/wiki/Home) — Overview and quick start
+* [Quick-Usage-Guide](https://github.com/wu2c-peter/QSO-Predictor/wiki/Quick-Usage-Guide) — Operational workflows
+* [QSO-Predictor-How-and-Why-It-Works](https://github.com/wu2c-peter/QSO-Predictor/wiki/QSO-Predictor-How-and-Why-It-Works) — Technical details
