@@ -2,7 +2,7 @@
 
 **Technical deep-dive into QSO Predictor's algorithms and architecture**
 
-*Content current as of v2.5.3 (April 2026). For per-release changes, see [RELEASE_NOTES](https://github.com/wu2c-peter/qso-predictor/blob/main/RELEASE_NOTES.md).*
+*Content current as of v2.5.6 (May 2026). For per-release changes, see the [Releases page](https://github.com/wu2c-peter/QSO-Predictor/releases).*
 
 ## The Core Problem
 
