@@ -232,6 +232,7 @@ The decode table's **Path** column shows whether your signal reaches each statio
 
 * [Quick-Usage-Guide](https://github.com/wu2c-peter/QSO-Predictor/wiki/Quick-Usage-Guide) — Operational workflows
 * [QSO-Predictor-How-and-Why-It-Works](https://github.com/wu2c-peter/QSO-Predictor/wiki/QSO-Predictor-How-and-Why-It-Works) — Technical details
+* [Doesn't PSK Reporter already do this?](https://github.com/wu2c-peter/QSO-Predictor/wiki/Doesnt-PSK-Reporter-Already-Do-This) — What QSOP adds over the pskreporter.info map
 * [Help-and-Troubleshooting](https://github.com/wu2c-peter/QSO-Predictor/wiki/Help-and-Troubleshooting) — Common problems and solutions
 
 ## Links
