@@ -116,6 +116,8 @@ Your other security layers (Windows Defender, SmartScreen, firewall) remain acti
 4. **Port conflict:** Another application using port 2237? See "Running with GridTracker" below
 5. **WSJT-X/JTDX actually running:** Is it decoding? Check its own display first
 
+**Using FT8web instead of WSJT-X/JTDX?** See [FT8web Stream Not Connecting](#ft8web-stream-not-connecting) below.
+
 ### Running with GridTracker / Other Apps
 
 **Problem:** QSO Predictor and GridTracker (or JTAlert, N3FJP, etc.) both need UDP data.
@@ -154,6 +156,33 @@ All apps listen on same multicast address.
 4. **Service down:** Occasionally PSK Reporter has outages
 
 **Note:** Local Intelligence features work without MQTT.
+
+### "Two data sources active" Warning
+
+**Problem:** Status bar shows `⚠ Two data sources active (WSJT-X/JTDX + FT8web) — close one to avoid conflicting data`.
+
+**Why this happens:** QSO Predictor is receiving data from WSJT-X/JTDX over UDP *and* from a connected FT8web browser client at the same time. The two streams carry different dial frequencies, targets, and status information, and interleaving them confuses the analyzer. FT8web is meant as an alternative to WSJT-X/JTDX, not a supplement.
+
+**Solution:** Pick one source and close the other:
+
+* Close WSJT-X/JTDX (or stop it sending UDP to QSO Predictor's port), **or**
+* Close the FT8web browser tab (or disable its External Data Stream)
+
+The warning clears automatically once only one source is feeding data.
+
+### FT8web Stream Not Connecting
+
+**Problem:** FT8web is running in the browser, but QSO Predictor shows no decodes and no "FT8web connected" status message.
+
+**Check these in order:**
+
+1. **Listener enabled in QSO Predictor:** Settings → Network → **FT8web Browser Client (Optional)** → "Listen for FT8web data stream" must be checked. It's off by default.
+2. **External Data Stream enabled in FT8web:** In the browser, FT8web Settings → External Data Stream → Enabled.
+3. **URL and port match:** FT8web's stream URL must be `ws://localhost:2442` — or whatever WebSocket port you set in QSO Predictor's Network tab. The two must match.
+4. **Same computer only:** QSO Predictor listens on localhost only. The browser running FT8web must be on the same machine as QSO Predictor — a URL pointing at another computer will not connect.
+5. **Port conflict:** If another application already uses port 2442, QSO Predictor can't open the listener (the log shows "could not bind port"). Pick a different port in both programs.
+
+**How to tell it's working:** the status bar shows "FT8web connected — receiving browser decode stream" when the browser attaches. While an FT8web client is connected, the usual "No data from WSJT-X" warning is suppressed — UDP silence is expected when the browser is your source.
 
 ---
 

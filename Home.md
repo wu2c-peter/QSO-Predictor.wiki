@@ -117,6 +117,8 @@ Once QSO Predictor is running:
 2. Ensure "Accept UDP Requests" is checked
 3. Start decoding — select a target station in QSO Predictor's decode table to see their perspective
 
+**Using FT8web instead?** QSO Predictor can alternatively take its data from [FT8web](https://ft8web.ok1cdj.com/), a browser-based FT8/FT4 client — no WSJT-X/JTDX needed. See the [Quick Usage Guide](https://github.com/wu2c-peter/QSO-Predictor/wiki/Quick-Usage-Guide#alternative-use-ft8web-instead-of-wsjt-xjtdx) for setup.
+
 ## Understanding the Display
 
 ![QSO Predictor main window showing decode table, band map with target perspective, score graph, and insights panel with IONIS propagation prediction](https://github.com/wu2c-peter/QSO-Predictor/wiki/images/QSOP-full-window-overview.png)

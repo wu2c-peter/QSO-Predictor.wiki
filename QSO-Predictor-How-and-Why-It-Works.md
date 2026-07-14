@@ -2,7 +2,7 @@
 
 **Technical deep-dive into QSO Predictor's algorithms and architecture**
 
-*Content current as of v2.5.7 (July 2026). For per-release changes, see the [Releases page](https://github.com/wu2c-peter/QSO-Predictor/releases).*
+*Content current as of v2.5.8 (July 2026). For per-release changes, see the [Releases page](https://github.com/wu2c-peter/QSO-Predictor/releases).*
 
 ## The Core Problem
 
@@ -395,9 +395,11 @@ Each outcome captures a snapshot of the state *at the moment the outcome fired* 
 
 Outcomes write to `outcome_history.jsonl` as one JSON object per line:
 
-- Compact: ~380 bytes per event
+- Compact: one small JSON object per attempt
 - Append-only: no in-place updates, which means safe against truncation or concurrent access
-- Terminal events only: no intermediate state, no per-tick heartbeats
+- Terminal events only: nothing is written until the attempt reaches a terminal state — no per-tick heartbeats
+
+**Schema v2 (v2.5.8):** each event now also embeds the tactical picture at the moment the target was selected — competition, pileup rank, SNR margins, behavior-model state, predicted success probability, and strategy recommendation — plus a compact per-TX-cycle trace of how the attempt unfolded. This is groundwork for planned self-evaluation and personalized-recommendation analysis in a future release. v1 events remain readable, and mixed v1/v2 files are handled fine. The file stays machine-local (`~/.qso-predictor/outcome_history.jsonl`) and is never uploaded.
 
 ### Analysis is Deferred
 
@@ -486,6 +488,17 @@ This ensures you only clear when you've actually logged the station you were tar
 │  └────────────────────────────────────────────────────────────────┘│
 └────────────────────────────────────────────────────────────────────┘
 ```
+
+### Alternative Ingest: FT8web
+
+The UDP (WSJT-X) box above is one of two possible decode sources. QSOP can instead ingest decodes, status updates, and QSO-logged events from [FT8web](https://ft8web.ok1cdj.com/), OK1CDJ's browser-based FT8/FT4 client, over a local WebSocket (Settings → Network). The stream uses FT8web's External Data Stream feature, which the QSO Predictor project contributed upstream.
+
+Two design points keep the rest of the pipeline source-agnostic:
+
+1. **Same slots.** The FT8web handler emits the same decode / status / QSO-logged signals as the UDP handler, so the analyzer, session tracker, scoring engine, and OutcomeRecorder neither know nor care which source is feeding them.
+2. **UDP re-broadcast.** A browser can't send UDP, so the handler re-encodes every FT8web message as a standard WSJT-X-format UDP datagram and sends it to the configured forward ports. Downstream consumers (GridTracker, JTAlert, loggers) keep working unchanged.
+
+QSOP expects one active source at a time. While an FT8web client is connected, the "No data from WSJT-X" health warning is suppressed (UDP silence is expected then); if both sources feed simultaneously, the health monitor raises a "Two data sources active" warning rather than trying to merge two conflicting dial-frequency/status streams.
 
 ---
 

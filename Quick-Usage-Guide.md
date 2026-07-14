@@ -2,7 +2,7 @@
 
 **Operational workflows for QSO Predictor**
 
-*Content current as of v2.5.7 (July 2026). For version-specific changes, see the [Releases page](https://github.com/wu2c-peter/QSO-Predictor/releases).*
+*Content current as of v2.5.8 (July 2026). For version-specific changes, see the [Releases page](https://github.com/wu2c-peter/QSO-Predictor/releases).*
 
 ## First-Time Setup
 
@@ -14,6 +14,28 @@
    - **WSJT-X:** Settings → Reporting → UDP Server = `127.0.0.1`, Port = `2237`
    - **JTDX:** Settings → Reporting → UDP Server = `127.0.0.1`, Port = `2237`
 4. Set your callsign: File → Settings → My Callsign
+
+### Alternative: Use FT8web Instead of WSJT-X/JTDX
+
+QSO Predictor can take its data from [FT8web](https://ft8web.ok1cdj.com/) — OK1CDJ's browser-based FT8/FT4 client — instead of WSJT-X/JTDX, via FT8web's External Data Stream feature. Use one source at a time: WSJT-X/JTDX **or** FT8web, not both.
+
+**In QSO Predictor:**
+
+1. File → Settings → **Network** tab
+2. Under **FT8web Browser Client (Optional)**, check **"Listen for FT8web data stream"**
+3. Leave the WebSocket port at the default `2442` unless another app is using it
+
+**In FT8web (browser on the same computer):**
+
+1. Settings → **External Data Stream**
+2. Set **Enabled**
+3. URL: `ws://localhost:2442` (the port must match QSO Predictor's setting)
+
+The status bar shows "FT8web connected" once the browser attaches. From there, everything works exactly as it does with WSJT-X/JTDX — decode table, target selection, band map, behavior tracking.
+
+**Downstream apps keep working:** everything received from FT8web is re-broadcast as standard WSJT-X UDP packets to the forward ports configured in the same Network tab, so GridTracker, JTAlert, and loggers see a normal WSJT-X stream even though a browser can't send UDP itself.
+
+**Don't run both sources at once:** if WSJT-X/JTDX and an FT8web client are both active, QSO Predictor shows a "Two data sources active" warning — the two streams carry conflicting dial-frequency and status data. Close one. See [Help and Troubleshooting](Help-and-Troubleshooting#two-data-sources-active-warning).
 
 ### 2. Initialize Local Intelligence
 
