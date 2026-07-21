@@ -181,8 +181,23 @@ The warning clears automatically once only one source is feeding data.
 3. **URL and port match:** FT8web's stream URL must be `ws://localhost:2442` — or whatever WebSocket port you set in QSO Predictor's Network tab. The two must match.
 4. **Same computer only:** QSO Predictor listens on localhost only. The browser running FT8web must be on the same machine as QSO Predictor — a URL pointing at another computer will not connect.
 5. **Port conflict:** If another application already uses port 2442, QSO Predictor can't open the listener (the log shows "could not bind port"). Pick a different port in both programs.
+6. **Use Chrome or Edge for FT8web.** FT8web needs browser device APIs that privacy-hardened browsers (DuckDuckGo, Brave with shields up) and Firefox/Safari block or lack: Web Serial for CAT control (symptom: the COM port picker fails with "access denied"), and reliable media-device selection for the codec audio (symptom: after a page reload FT8web silently captures the wrong microphone — the waterfall moves, its status reaches QSO Predictor, but nothing ever decodes).
 
 **How to tell it's working:** the status bar shows "FT8web connected — receiving browser decode stream" when the browser attaches. While an FT8web client is connected, the usual "No data from WSJT-X" warning is suppressed — UDP silence is expected when the browser is your source.
+
+---
+
+## No TX Audio? (Windows)
+
+**Problem:** WSJT-X/JTDX decodes fine, but nothing goes out when you transmit — no modulation on the rig, nobody spotting you. RX works, TX is dead. Restarting the PC and re-selecting the audio device inside WSJT-X don't help.
+
+**Why this happens:** Windows keeps per-app, per-device audio state that can silence WSJT-X's TX audio while showing nothing wrong inside WSJT-X — a persisted mixer mute that survives reboots, communications ducking triggered by a browser, a stale device entry after a USB port change, and more.
+
+**Solution:** Open **Tools → "Audio Doctor..."** in QSO Predictor (Windows only). It runs a read-only audit of the Windows audio path between WSJT-X/JTDX and the rig, plus a live TX-path check: press Tune in WSJT-X, click "Check TX path", and it watches the Windows peak meters for 4 seconds and reports exactly which layer is silent. Findings link to the exact Windows settings page where the fix lives — Audio Doctor itself changes nothing.
+
+QSO Predictor also watches for this passively: if WSJT-X reports it is transmitting but no audio reaches the rig codec, the status bar shows `⚠ TX audio: ... — see Tools → Audio Doctor`.
+
+**Full background:** [Windows-Audio-Troubleshooting](https://github.com/wu2c-peter/QSO-Predictor/wiki/Windows-Audio-Troubleshooting) — the five ways Windows silently kills TX audio, what each verdict means, and why the Windows Volume mixer display can't be trusted.
 
 ---
 

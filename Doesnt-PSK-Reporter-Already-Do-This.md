@@ -1,6 +1,6 @@
 # "Doesn't PSK Reporter already do this?"
 
-*Content current as of v2.5.8 (July 2026).*
+*Content current as of v2.6.0 (July 2026).*
 
 It's the most common question about QSO Predictor, and it deserves a straight answer: the pskreporter.info map genuinely can show you signals *received by* a specific callsign — pick "rcvd by" and enter the call. The raw data QSOP uses is the same public data everyone can see. So what are you actually getting?
 
