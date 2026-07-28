@@ -2,7 +2,7 @@
 
 **Why TX audio dies silently on Windows — and how Audio Doctor finds the culprit in seconds**
 
-*Content current as of v2.6.0 (July 2026). Audio Doctor is Windows-only — the Tools-menu item does not appear on macOS/Linux. For per-release changes, see [GitHub releases](https://github.com/wu2c-peter/qso-predictor/releases).*
+*Content current as of v2.7.0 (July 2026). Audio Doctor is Windows-only — the Diagnostics-menu item does not appear on macOS/Linux. For per-release changes, see [GitHub releases](https://github.com/wu2c-peter/qso-predictor/releases).*
 
 ---
 
@@ -137,7 +137,7 @@ The audit reads configuration; this check watches **live audio actually flowing*
 You don't have to remember to open Audio Doctor. Whenever WSJT-X reports that it started transmitting, QSO Predictor quietly runs the same ~4-second TX-path probe on a background thread (at most once per minute). If WSJT-X claims to be transmitting but no audio session or samples reach the codec, a sticky warning appears in the status bar:
 
 ```
-⚠ TX audio: <verdict> — see Tools → Audio Doctor
+⚠ TX audio: <verdict> — see Diagnostics → Audio Doctor
 ```
 
 The warning clears automatically on the next healthy transmission (or after 10 minutes). While an FT8web browser client is connected, the monitor stands down — in that setup the browser plays TX audio, not wsjtx.exe, so a missing WSJT-X session is expected and not a fault.

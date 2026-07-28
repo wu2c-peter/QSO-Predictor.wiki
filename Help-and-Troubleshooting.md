@@ -6,6 +6,19 @@
 
 ---
 
+## Start With a Full Checkup (v2.7.0)
+
+Before troubleshooting anything by hand, run **Diagnostics → Run Full
+Checkup**. It passively examines the whole station — system clock vs
+NTP, app configs, the UDP decode chain, serial/CAT ports and adapter
+chips, OS power-management traps, and (on Windows) the TX-audio path —
+and produces one report you can paste into a forum post, an email, or
+an AI assistant. Findings come first, every passed check is listed, and
+nothing on your system is changed, opened, or transmitted. Most of the
+problems on this page are caught by it automatically.
+
+---
+
 ## Installation Issues
 
 ### Windows SmartScreen Warning
@@ -195,7 +208,7 @@ The warning clears automatically once only one source is feeding data.
 
 **Solution:** Open **Tools → "Audio Doctor..."** in QSO Predictor (Windows only). It runs a read-only audit of the Windows audio path between WSJT-X/JTDX and the rig, plus a live TX-path check: press Tune in WSJT-X, click "Check TX path", and it watches the Windows peak meters for 4 seconds and reports exactly which layer is silent. Findings link to the exact Windows settings page where the fix lives — Audio Doctor itself changes nothing.
 
-QSO Predictor also watches for this passively: if WSJT-X reports it is transmitting but no audio reaches the rig codec, the status bar shows `⚠ TX audio: ... — see Tools → Audio Doctor`.
+QSO Predictor also watches for this passively: if WSJT-X reports it is transmitting but no audio reaches the rig codec, the status bar shows `⚠ TX audio: ... — see Diagnostics → Audio Doctor`.
 
 **Full background:** [Windows-Audio-Troubleshooting](https://github.com/wu2c-peter/QSO-Predictor/wiki/Windows-Audio-Troubleshooting) — the five ways Windows silently kills TX audio, what each verdict means, and why the Windows Volume mixer display can't be trusted.
 
