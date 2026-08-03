@@ -10,7 +10,7 @@
 
 If WSJT-X or JTDX decodes fine but your transmissions go nowhere — no modulation on the rig, nobody spotting you, RX perfect but TX dead — the problem is very often not in WSJT-X, not in the rig, and not in the cable. It's in a layer of Windows audio plumbing that is **invisible from inside WSJT-X** and **survives reboots**.
 
-QSO Predictor's **Tools → "Audio Doctor..."** diagnoses that layer. It is strictly read-only — in the dialog's own words: "Read-only diagnosis of the Windows audio path between WSJT-X/JTDX and your rig. Nothing is changed — each finding tells you where to fix it." Most findings include a clickable "Open ..." link that jumps straight to the exact Windows settings page where the fix lives.
+QSO Predictor's **Diagnostics → "Audio Doctor..."** diagnoses that layer. It is strictly read-only — in the dialog's own words: "Read-only diagnosis of the Windows audio path between WSJT-X/JTDX and your rig. Nothing is changed — each finding tells you where to fix it." Most findings include a clickable "Open ..." link that jumps straight to the exact Windows settings page where the fix lives.
 
 ## The Story That Started This
 
@@ -78,7 +78,7 @@ None of this is a bug from Windows' point of view. All of it can kill your TX au
 
 ## What Audio Doctor Actually Does
 
-Open **Tools → "Audio Doctor..."**. The dialog has two panels.
+Open **Diagnostics → "Audio Doctor..."**. The dialog has two panels.
 
 ### Panel 1: Configuration audit
 

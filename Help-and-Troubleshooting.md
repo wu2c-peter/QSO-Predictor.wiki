@@ -115,16 +115,19 @@ Your other security layers (Windows Defender, SmartScreen, firewall) remain acti
    * "Accept UDP Requests" checked
 2. **Using Multicast? (JTAlert, N3FJP users)**
 
-   * If JTDX is configured for multicast (e.g., `239.0.0.2`)
+   * If WSJT-X/JTDX is configured for multicast (e.g., `239.255.0.0`)
    * Edit your QSO Predictor config file:
      + Windows: `%APPDATA%\QSO Predictor\qso_predictor.ini`
      + macOS: `~/Library/Application Support/QSO Predictor/qso_predictor.ini`
    * Add/edit under `[NETWORK]`:
 
      ```
-     udp_ip = 239.0.0.2
+     udp_ip = 239.255.0.0
      udp_port = 2237
      ```
+   * Pick a group address like `239.255.0.0` — WSJT-X rejects
+     `x.0.0.y` forms such as `239.0.0.2` with the error
+     *"MAC-ambiguous multicast groups addresses not supported"*.
 3. **Firewall:** Windows Firewall may block UDP — add exception for port 2237
 4. **Port conflict:** Another application using port 2237? See "Running with GridTracker" below
 5. **WSJT-X/JTDX actually running:** Is it decoding? Check its own display first
@@ -137,25 +140,38 @@ Your other security layers (Windows Defender, SmartScreen, firewall) remain acti
 
 **Key principle:** Each UDP port can only have one listener (unless using multicast).
 
-**Option 1: Secondary UDP (Simplest)**
+**Full guide:** [Run WSJT-X with GridTracker, JTAlert, and your logger
+at the same time](https://qsop.wu2c.net/integrations/wsjtx-udp-multicast/)
+— exact settings for every app, verification steps, troubleshooting.
+The short version:
+
+**Option 1: Multicast (recommended)**
 
 ```
-JTDX ──► 2237 ──► GridTracker
-    └──► 2238 ──► QSO Predictor
+WSJT-X/JTDX ──► 239.255.0.0:2237 ──┬──► GridTracker
+                                   ├──► QSO Predictor
+                                   └──► JTAlert, loggers, ...
 ```
 
-1. GridTracker stays on default port 2237
-2. In JTDX: Settings → Reporting → Secondary UDP Server → `127.0.0.1` port `2238`
-3. In QSO Predictor: Edit → Settings → Network → Port `2238`
+Every app subscribes to the same group independently — no app depends
+on any other. In WSJT-X/JTDX: Settings → Reporting → UDP Server
+`239.255.0.0`, port `2237` (avoid `x.0.0.y` addresses like
+`239.0.0.2` — WSJT-X rejects them as "MAC-ambiguous").
 
-**Option 2: Multicast**
+**Option 2: Daisy-chain forwarding**
 
 ```
-JTDX ──► 239.0.0.2:2237 ──┬──► GridTracker
-                         └──► QSO Predictor
+WSJT-X/JTDX ──► 2237 GridTracker ──► 2238 QSO Predictor
 ```
 
-All apps listen on same multicast address.
+GridTracker receives on 2237 and forwards a copy to 2238 (its
+"Forward UDP Messages" setting); QSO Predictor listens on 2238.
+
+> ⚠️ **Do not use the "Secondary UDP Server" for this.** In both
+> WSJT-X and JTDX that setting (under "Send logged QSO ADIF data" in
+> JTDX) broadcasts **logged QSOs only — never decodes**. An app pointed
+> at it sees completed QSOs and nothing else. Earlier versions of this
+> page recommended it; that advice was wrong.
 
 ### MQTT Connection Failed
 
@@ -206,7 +222,7 @@ The warning clears automatically once only one source is feeding data.
 
 **Why this happens:** Windows keeps per-app, per-device audio state that can silence WSJT-X's TX audio while showing nothing wrong inside WSJT-X — a persisted mixer mute that survives reboots, communications ducking triggered by a browser, a stale device entry after a USB port change, and more.
 
-**Solution:** Open **Tools → "Audio Doctor..."** in QSO Predictor (Windows only). It runs a read-only audit of the Windows audio path between WSJT-X/JTDX and the rig, plus a live TX-path check: press Tune in WSJT-X, click "Check TX path", and it watches the Windows peak meters for 4 seconds and reports exactly which layer is silent. Findings link to the exact Windows settings page where the fix lives — Audio Doctor itself changes nothing.
+**Solution:** Open **Diagnostics → "Audio Doctor..."** in QSO Predictor (Windows only). It runs a read-only audit of the Windows audio path between WSJT-X/JTDX and the rig, plus a live TX-path check: press Tune in WSJT-X, click "Check TX path", and it watches the Windows peak meters for 4 seconds and reports exactly which layer is silent. Findings link to the exact Windows settings page where the fix lives — Audio Doctor itself changes nothing.
 
 QSO Predictor also watches for this passively: if WSJT-X reports it is transmitting but no audio reaches the rig codec, the status bar shows `⚠ TX audio: ... — see Diagnostics → Audio Doctor`.
 
