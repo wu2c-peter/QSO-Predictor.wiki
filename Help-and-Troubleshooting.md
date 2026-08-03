@@ -457,7 +457,13 @@ Steps to reproduce: ...
 ## FAQ
 
 **Q: Does QSO Predictor transmit for me?**
-A: No. It's advisory only. You control your radio through WSJT-X/JTDX.
+A: It never transmits on its own. The one case where it touches TX
+(v2.8's click-to-call): when **you** double-click a station that's
+calling CQ, WSJT-X starts calling exactly as if you'd double-clicked
+that decode in WSJT-X itself — governed by your own WSJT-X
+"double-click on call sets Tx enable" setting. Double-clicking any
+other station just fills the DX Call box and generates messages; you
+press Enable TX.
 
 **Q: Does it work with other modes (CW, SSB)?**
 A: Currently FT8/FT4 only.
