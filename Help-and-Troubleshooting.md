@@ -186,6 +186,8 @@ GridTracker receives on 2237 and forwards a copy to 2238 (its
 
 **Note:** Local Intelligence features work without MQTT.
 
+**Since v2.8.1 the status bar says so:** `⚠ PSK Reporter not connected — check internet / port 1883` when the broker can't be reached, and `⚠ No MQTT spots for Ns` when the feed has stalled after connecting. Both clear automatically when spots resume. Earlier versions showed nothing — the health check was looking in the wrong place.
+
 ### "Two data sources active" Warning
 
 **Problem:** Status bar shows `⚠ Two data sources active (WSJT-X/JTDX + FT8web) — close one to avoid conflicting data`.
@@ -209,8 +211,9 @@ The warning clears automatically once only one source is feeding data.
 2. **External Data Stream enabled in FT8web:** In the browser, FT8web Settings → External Data Stream → Enabled.
 3. **URL and port match:** FT8web's stream URL must be `ws://localhost:2442` — or whatever WebSocket port you set in QSO Predictor's Network tab. The two must match.
 4. **Same computer only:** QSO Predictor listens on localhost only. The browser running FT8web must be on the same machine as QSO Predictor — a URL pointing at another computer will not connect.
-5. **Port conflict:** If another application already uses port 2442, QSO Predictor can't open the listener (the log shows "could not bind port"). Pick a different port in both programs.
-6. **Use Chrome or Edge for FT8web.** FT8web needs browser device APIs that privacy-hardened browsers (DuckDuckGo, Brave with shields up) and Firefox/Safari block or lack: Web Serial for CAT control (symptom: the COM port picker fails with "access denied"), and reliable media-device selection for the codec audio (symptom: after a page reload FT8web silently captures the wrong microphone — the waterfall moves, its status reaches QSO Predictor, but nothing ever decodes).
+5. **Port conflict:** If another application already uses port 2442, QSO Predictor can't open the listener (since v2.8.1 the status bar warns `⚠ FT8web listener could not bind port 2442`; the log shows "could not bind port"). Pick a different port in both programs.
+6. **Self-hosted FT8web (v2.8.1):** QSO Predictor accepts the stream only from pages served by `ft8web.ok1cdj.com`, `localhost`, or `127.0.0.1` — a browser stamps each connection with its page's origin, and anything else is refused (the log shows "rejected connection from origin"). If you run your own FT8web under another host name, add it to a comma-separated `allowed_origins` key in the `[FT8WEB]` section of `qso_predictor.ini`.
+7. **Use Chrome or Edge for FT8web.** FT8web needs browser device APIs that privacy-hardened browsers (DuckDuckGo, Brave with shields up) and Firefox/Safari block or lack: Web Serial for CAT control (symptom: the COM port picker fails with "access denied"), and reliable media-device selection for the codec audio (symptom: after a page reload FT8web silently captures the wrong microphone — the waterfall moves, its status reaches QSO Predictor, but nothing ever decodes).
 
 **How to tell it's working:** the status bar shows "FT8web connected — receiving browser decode stream" when the browser attaches. While an FT8web client is connected, the usual "No data from WSJT-X" warning is suppressed — UDP silence is expected when the browser is your source.
 

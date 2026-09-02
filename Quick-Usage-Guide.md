@@ -228,7 +228,7 @@ Your Auto-clear preference is saved and restored between sessions.
 - Be patient—they'll get to you
 - Persistence beats power
 - Don't chase the frequency; pick a spot and stay
-- Watch for their sweep pattern
+- Watch for their sweep pattern — since v2.8.1 the band map's green line already leans toward where the sweep will arrive next ("High → Low" favours the top of the passband), so trusting the recommendation beats guessing
 
 ### Scenario: Target is "Random/Fair"
 

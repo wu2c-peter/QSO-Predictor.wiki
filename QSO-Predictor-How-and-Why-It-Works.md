@@ -55,6 +55,7 @@ The score at each frequency combines:
 2. **Gap bonus** for clear areas
 3. **Edge penalty** for band edges
 4. **Collision penalty** for overlapping your target's TX
+5. **Sweep tilt** (v2.8.1) — when the live pattern tracker sees the target working its pileup methodically toward one end of the passband, the whole curve is tilted up to ±8% toward the end the target reaches first. A weight, not an override: a proven-ideal 100 at the "wrong" end still beats a regionally-quiet 82 at the favored end.
 
 **Sticky behavior:** The recommendation only moves when:
 - Current spot's score drops significantly (congestion)
@@ -106,6 +107,8 @@ was_loudest = (answered_snr >= max_pileup_snr - 1dB)
 After multiple observations:
 - **Loudest First:** >70% pick the loudest caller
 - **Methodical:** 30-70% loudest picks (may sweep by frequency)
+
+**Sweep direction** (live sessions): the tracker also computes a rank correlation between the *order* in which the target answered its last ten callers and the *frequency* each caller was on. |ρ| > 0.5 classifies the target as **Methodical High → Low** or **Low → High**, and that direction feeds the band map's sweep tilt (Part 6). The correlation is pure stdlib since v2.8.1 — it used to depend on scipy, which the packaged builds don't include, so no exe/DMG ever detected a sweep.
 - **Random/Fair:** <30% loudest picks
 
 **Confidence** scales with observation count:
@@ -350,6 +353,14 @@ score = 50 + min(1.0, reporters / 6) × 32
 This produces a range of 50–82 for quiet slots, scaled by how many reporters are attesting to the silence. Six or more reporters saturates the curve at 82.
 
 The previous design used a hard reporter-count threshold; this version is smoother and better represents the underlying confidence.
+
+### Plateau Tie-Break (v2.8.1)
+
+Every quiet slot in a region gets the *same* score from the curve above, so with no Tier 1 data the whole passband is a flat plateau and `argmax` returned its first index — the recommendation sat at ~300 Hz whenever the target had no direct spots (the OH0ERF 1087 Hz pick). Two small continuous terms, capped well below the sweep tilt so they only decide ties, now break the plateau: up to +2 for *clearance* (distance to the nearest busy or congested index — the middle of a quiet stretch beats a slot hugging a signal) and up to −1 for distance from the passband centre.
+
+### Sweep-Aware Tilt (v2.8.1)
+
+When the session tracker reports a methodical sweep with confidence ≥ 0.55, the score map is multiplied by `1 + direction × confidence × 0.08 × position`, where `position` runs −1 at 200 Hz to +1 at 2800 Hz, then clamped back to 0–100. The tilt applies to candidate ordering, the hysteresis comparison, the regional argmax and the gap fallback alike, and clears on target change.
 
 ### Suspicious Gap Dampening
 
