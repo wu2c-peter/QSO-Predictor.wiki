@@ -2,7 +2,7 @@
 
 **Operational workflows for QSO Predictor**
 
-*Content current as of v2.8.1 (September 2026). For version-specific changes, see the [Releases page](https://github.com/wu2c-peter/QSO-Predictor/releases).*
+*Content current as of v2.8.2 (November 2026). For version-specific changes, see the [Releases page](https://github.com/wu2c-peter/QSO-Predictor/releases).*
 
 ## First-Time Setup
 
