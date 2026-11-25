@@ -2,7 +2,7 @@
 
 **Why TX audio dies silently on Windows — and how Audio Doctor finds the culprit in seconds**
 
-*Content current as of v2.8.3 (November 2026). Audio Doctor is Windows-only — the Diagnostics-menu item does not appear on macOS/Linux. For per-release changes, see [GitHub releases](https://github.com/wu2c-peter/qso-predictor/releases).*
+*Content current as of v2.8.4 (November 2026). Audio Doctor is Windows-only — the Diagnostics-menu item does not appear on macOS/Linux. For per-release changes, see [GitHub releases](https://github.com/wu2c-peter/qso-predictor/releases).*
 
 ---
 
